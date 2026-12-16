@@ -1,0 +1,25 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "allowImportingTsExtensions": false,
+    "noEmit": false,
+    "noEmitOnError": true,
+    "allowJs": false,
+    "rewriteRelativeImportExtensions": true,
+    "declaration": true,
+    "rootDir": ".",
+    "outDir": "./dist"
+  },
+  "include": [
+    "index.mts",
+    "assets.mts",
+    "registry.mts",
+    "manifest.mts",
+    "util.mts",
+    "tree.mts",
+    "render-tree.mts",
+    "document.mts",
+    "components/**/*.mts"
+  ],
+  "exclude": ["dist", "node_modules", "**/*.test.mts", "**/*.d.mts", "**/build-*.mts"]
+}

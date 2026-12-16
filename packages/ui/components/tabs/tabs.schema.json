@@ -1,0 +1,76 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://html-skill.local/schemas/tabs.schema.json",
+  "title": "Tabs component",
+  "description": "Panels contain block nodes; the generator reads a separate wire file (tabs-ref) whose panels reference them. Open contract points: alternative initial selection; more than four tabs and other panel variants.",
+  "additionalProperties": false,
+  "type": "object",
+  "required": [
+    "type",
+    "label",
+    "children"
+  ],
+  "properties": {
+    "type": {
+      "const": "tabs"
+    },
+    "label": {
+      "type": "string"
+    },
+    "children": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "panel"
+      ],
+      "properties": {
+        "panel": {
+          "minItems": 2,
+          "maxItems": 4,
+          "type": "array",
+          "items": {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "type",
+              "label",
+              "children"
+            ],
+            "properties": {
+              "type": {
+                "const": "tab-panel"
+              },
+              "label": {
+                "type": "string"
+              },
+              "children": {
+                "additionalProperties": false,
+                "type": "object",
+                "required": [
+                  "content"
+                ],
+                "properties": {
+                  "content": {
+                    "minItems": 1,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "type": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "type"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

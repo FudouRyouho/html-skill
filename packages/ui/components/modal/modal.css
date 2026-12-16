@@ -1,0 +1,27 @@
+/* Modal */
+.wlg-modal { width: min(33rem, calc(100% - 2 * var(--space-4))); color: var(--ink); padding: var(--dialog-pad); }
+/* A modal is centred in ITS OWN document viewport (the page, or the canvas iframe) and never moves any scroll position. .wlg-glass sets
+   position: relative, which would take the dialog out of the top-layer centring, so :modal restores fixed positioning; an oversized
+   dialog scrolls inside itself. Non-modal show() and plain native dialogs are untouched. */
+.wlg-modal:modal { position: fixed; inset: 0; margin: auto; max-width: calc(100% - 2 * var(--space-4)); max-height: calc(100% - 2 * var(--space-4));
+  overflow: auto; overscroll-behavior: contain; }
+/* --scrim is an opaque colour per palette; its 60% opacity is applied here, once (color-mix(): Chromium 111+, Safari 16.2+, Firefox 113+; where it is missing the backdrop is simply not dimmed, like the glass finish falls back). */
+.wlg-modal::backdrop { background: color-mix(in srgb, var(--scrim) 60%, transparent); }
+.wlg-modal > :first-child { margin-top: 0; }
+.wlg-modal > h2:first-of-type { padding-inline-end: var(--target); }
+/* Close icon: a dialog-method form, so it closes natively and the close event returns focus to the trigger. */
+.wlg-modal__close-form { position: absolute; top: var(--space-2); inset-inline-end: var(--space-2); margin: 0; }
+.wlg-modal__close { display: inline-flex; align-items: center; justify-content: center; min-width: var(--target); min-height: var(--target); padding: 0;
+  color: inherit; font: inherit; font-size: 1.5rem; line-height: 1; cursor: pointer; background: transparent; border: 1px solid transparent; border-radius: var(--radius-inner); }
+.wlg-modal__close:hover { background: var(--tint); border-color: var(--edge-strong); }
+.wlg-modal__actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--pair-gap); margin: var(--group-gap) 0 0; }
+html:not(.wlg-js) [data-wlg-modal-open] { display: none; }
+/* Layout glue of the generated document modal (the .modal-* hooks). The close icon sits in the canonical `wlg-modal__close-form` (absolute, top-right; rules above) and the canonical rule keeps the title clear of it
+   (`.wlg-modal > h2:first-of-type`), so nothing here positions the close control. */
+.modal-host{margin:var(--group-gap) 0}
+.modal-result{margin:var(--space-2) 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.modal-result:empty{display:none}
+.modal-title{margin:0 0 var(--group-gap);font-size:1.25rem;overflow-wrap:anywhere}
+.modal-label{display:block;margin:0 0 var(--space-1);font-weight:650;overflow-wrap:anywhere}
+.modal-input[aria-invalid="true"]{border-width:2px;border-color:var(--state-edge,var(--accent))}
+.modal-error{margin:var(--space-1) 0 0;font-weight:650}

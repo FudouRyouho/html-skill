@@ -1,0 +1,38 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://html-skill.local/schemas/note.schema.json",
+  "title": "Note component",
+  "description": "One short caveat tied to the surrounding text. Plain text only.",
+  "additionalProperties": false,
+  "type": "object",
+  "required": [
+    "type",
+    "label",
+    "body"
+  ],
+  "properties": {
+    "type": {
+      "const": "note"
+    },
+    "label": {
+      "description": "Muted semantic label identifying the note (for example \"Note\").",
+      "minLength": 1,
+      "type": "string"
+    },
+    "kind": {
+      "description": "Optional alert kind selecting the inline icon (GitHub-alert vocabulary). Absent means \"note\". The icon is never coloured; the label carries the meaning.",
+      "enum": [
+        "note",
+        "tip",
+        "important",
+        "warning",
+        "caution"
+      ]
+    },
+    "body": {
+      "description": "Plain text; never interpreted as HTML.",
+      "minLength": 1,
+      "type": "string"
+    }
+  }
+}

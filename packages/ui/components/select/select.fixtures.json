@@ -1,0 +1,21 @@
+[
+  {
+    "name": "page-size",
+    "data": {
+      "type": "select",
+      "name": "limit",
+      "options": [
+        {
+          "label": "1"
+        },
+        {
+          "label": "2",
+          "selected": true
+        },
+        {
+          "label": "3"
+        }
+      ]
+    }
+  }
+]

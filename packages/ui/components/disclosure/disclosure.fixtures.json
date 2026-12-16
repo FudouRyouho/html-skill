@@ -1,0 +1,17 @@
+[
+  {
+    "name": "cursor-expiry",
+    "data": {
+      "type": "disclosure",
+      "summary": "Why does the cursor expire?",
+      "children": {
+        "body": [
+          {
+            "type": "paragraph",
+            "text": "A cursor encodes the query that produced it, so it is only valid for that query."
+          }
+        ]
+      }
+    }
+  }
+]

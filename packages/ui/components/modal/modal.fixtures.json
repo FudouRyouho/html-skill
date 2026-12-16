@@ -1,0 +1,20 @@
+[
+  {
+    "name": "display-name",
+    "data": {
+      "type": "modal",
+      "title": "Try a display name",
+      "triggerLabel": "Open example",
+      "children": {
+        "body": [
+          {
+            "type": "form",
+            "field": {
+              "label": "Display name"
+            }
+          }
+        ]
+      }
+    }
+  }
+]

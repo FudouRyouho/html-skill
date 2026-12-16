@@ -1,0 +1,14 @@
+/* Dependencies: '.wlg-tabs__panel .wlg-code{margin:0}' below depends on Code (components/code/code.css); Code itself has no rule inside tabs. */
+/* Tabs: list padding = inset, tab radius = inner, list radius = radius (24 = 16 + 8). */
+.wlg-tabs__list { display: flex; gap: var(--space-1); padding: var(--inset); border-radius: var(--radius-outer); }
+.wlg-tabs__list [role="tab"] { flex: 1; min-width: 0; min-height: var(--target); font: inherit; color: inherit; cursor: pointer;
+  background: transparent; border: 1px solid transparent; border-radius: var(--radius-inner);
+  padding: var(--control-pad-y) var(--space-3); overflow-wrap: anywhere; }
+.wlg-tabs__list [role="tab"]:hover { background: var(--tint); }
+.wlg-tabs__list [role="tab"][aria-selected="true"] { border-color: var(--glass-edge); background: var(--tint); font-weight: 700; }
+.wlg-tabs__panel { padding-top: var(--group-gap); }
+/* Keep panels readable until this group has been wired. */
+.wlg-tabs:not([data-wlg-tabs-ready]) > .wlg-tabs__list { display: none; }
+.wlg-tabs[data-wlg-tabs-ready] > .wlg-tabs__panel[hidden] { display: none; }
+.wlg-tabs :focus-visible { outline: var(--ring-width) solid var(--state-edge, var(--accent)); outline-offset: var(--ring-offset); }
+.wlg-tabs__panel .wlg-code { margin: 0; }

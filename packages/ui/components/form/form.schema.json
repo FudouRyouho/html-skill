@@ -1,0 +1,33 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://html-skill.local/schemas/form.schema.json",
+  "title": "Form definition",
+  "description": "A local required text field. Valid only as the target of a Modal's body.ref, never as a top-level component. It never submits or stores data; see docs/modal-form.md.",
+  "additionalProperties": false,
+  "type": "object",
+  "required": [
+    "type",
+    "field"
+  ],
+  "properties": {
+    "type": {
+      "const": "form"
+    },
+    "field": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "label"
+      ],
+      "properties": {
+        "label": {
+          "description": "Plain text; the required text field's visible label.",
+          "minLength": 1,
+          "maxLength": 4000,
+          "pattern": "[^\\s]",
+          "type": "string"
+        }
+      }
+    }
+  }
+}

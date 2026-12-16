@@ -1,0 +1,15 @@
+/* Disclosure: native details/summary. Optional grouping; `name` on details makes a group exclusive. */
+.wlg-disclosure { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-inner); }
+.wlg-disclosure + .wlg-disclosure { margin-top: var(--space-2); }
+.wlg-disclosure > summary { display: flex; align-items: center; justify-content: space-between; gap: var(--group-gap);
+  min-height: var(--target); padding: var(--control-pad-y) var(--surface-pad); cursor: pointer; font-weight: 650; list-style: none; border-radius: var(--radius-inner); }
+.wlg-disclosure > summary::-webkit-details-marker { display: none; }
+.wlg-disclosure > summary::after { content: ""; flex: none; width: .55em; height: .55em; border-right: 2px solid var(--accent); border-bottom: 2px solid var(--accent);
+  rotate: 45deg; transition: rotate .2s ease; }
+.wlg-disclosure[open] > summary::after { rotate: 225deg; }
+.wlg-disclosure > summary:hover { background: var(--tint); }
+.wlg-disclosure__body { padding: 0 var(--surface-pad) var(--surface-pad); }
+.wlg-disclosure__body > :first-child { margin-top: 0; }
+.wlg-disclosure__body > :last-child { margin-bottom: 0; }
+
+@media (prefers-reduced-motion: reduce) { .wlg-disclosure > summary::after { transition: none; } }

@@ -1,0 +1,17 @@
+{
+  "name": "html-skill",
+  "private": true,
+  "description": "Prototype workspace (not a monorepo tool): run npm install at the root for design tooling; packages/ui and packages/generator are self-contained, each with its own package.json and dependencies installed separately.",
+  "scripts": {
+    "build:ui": "npm --prefix packages/ui run build",
+    "check:dist": "npm --prefix packages/ui run check:dist",
+    "build:contracts": "npm --prefix packages/ui run build:contracts",
+    "build:index": "npm --prefix packages/ui run build:index",
+    "build:validators": "npm --prefix packages/generator run build:validators",
+    "typecheck": "npm --prefix packages/ui run typecheck",
+    "typecheck:client": "npm --prefix packages/ui run typecheck:client"
+  },
+  "devDependencies": {
+    "acorn": "8.15.0"
+  }
+}

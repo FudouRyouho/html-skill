@@ -1,0 +1,9 @@
+/* Comparison: only the delta over table.css (the table, its scroll region and its cells are Table's). A recommended column is tinted AND flagged with text, never colour alone. */
+.wlg-compare [data-pick] { background: var(--tint); }
+.wlg-compare [data-pick] a, .wlg-compare [data-pick] .wlg-compare__flag { color: var(--accent-on-tint, var(--accent)); }
+.wlg-compare__flag { display: inline-block; margin-left: var(--space-2); padding: 0 var(--space-2); border: 1px solid var(--accent); border-radius: var(--radius-pill);
+  color: var(--accent); vertical-align: middle; }
+/* Label typography of the row headers and the flag: the same declaration as the shared label rule of core.css (moved here, values untouched). */
+.wlg-compare tbody th, .wlg-compare__flag {
+  font: 700 .75rem/1.5 var(--mono); letter-spacing: .08em; text-transform: uppercase;
+}

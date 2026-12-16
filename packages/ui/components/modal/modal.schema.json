@@ -1,0 +1,80 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://html-skill.local/schemas/modal.schema.json",
+  "title": "Modal component",
+  "description": "A native dialog opened by a button, with one Form in its body slot. Plain text only.",
+  "additionalProperties": false,
+  "type": "object",
+  "required": [
+    "type",
+    "title",
+    "triggerLabel",
+    "children"
+  ],
+  "properties": {
+    "type": {
+      "const": "modal"
+    },
+    "title": {
+      "minLength": 1,
+      "maxLength": 200,
+      "pattern": "^[^\\u0000-\\u001f\\u007f\\u2028\\u2029]*[^\\s\\u0000-\\u001f\\u007f\\u2028\\u2029][^\\u0000-\\u001f\\u007f\\u2028\\u2029]*$",
+      "description": "Plain text, single line; the dialog's accessible name and heading.",
+      "type": "string"
+    },
+    "triggerLabel": {
+      "minLength": 1,
+      "maxLength": 200,
+      "pattern": "^[^\\u0000-\\u001f\\u007f\\u2028\\u2029]*[^\\s\\u0000-\\u001f\\u007f\\u2028\\u2029][^\\u0000-\\u001f\\u007f\\u2028\\u2029]*$",
+      "description": "Plain text, single line; the opener button's label.",
+      "type": "string"
+    },
+    "children": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "body"
+      ],
+      "properties": {
+        "body": {
+          "type": "array",
+          "items": [
+            {
+              "title": "Form definition",
+              "additionalProperties": false,
+              "type": "object",
+              "required": [
+                "type",
+                "field"
+              ],
+              "properties": {
+                "type": {
+                  "const": "form"
+                },
+                "field": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": [
+                    "label"
+                  ],
+                  "properties": {
+                    "label": {
+                      "description": "Plain text; the required text field's visible label.",
+                      "minLength": 1,
+                      "maxLength": 4000,
+                      "pattern": "[^\\s]",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          ],
+          "additionalItems": false,
+          "minItems": 1,
+          "maxItems": 1
+        }
+      }
+    }
+  }
+}

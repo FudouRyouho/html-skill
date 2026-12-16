@@ -1,0 +1,30 @@
+/* Dependencies: Code uses .wlg-label and .wlg-button from packages/ui/core.css. It has no rule inside .wlg-steps or tabs: the .wlg-steps rules live in design/patterns.css,
+   and '.wlg-tabs__panel .wlg-code{margin:0}' lives in components/tabs/tabs.css and depends on Code. */
+/* Code: the single copy of every Code rule (frame, bar, copy button, Highlight.js class -> --syntax-* mapping). The generator embeds it only when the page has a code block;
+   boards inline it through the ui-css build marker. Requires core.css tokens (--code, --line, --syntax-*, --mono) and the shared wlg-label and wlg-button rules of core.css. */
+/* Code block — always opaque */
+.wlg-code { position: relative; margin: var(--group-gap) 0; }
+.wlg-code pre { margin: 0; background: var(--code); border: 1px solid var(--line); border-radius: var(--radius-inner);
+  overflow: auto; padding: 0; font: .875rem/1.6 var(--mono); tab-size: 4; user-select: text;
+  direction: ltr; text-align: start; }   /* code is always left-to-right, even inside a dir=rtl page */
+.wlg-code pre code { display: block; min-width: max-content; padding: var(--surface-pad); font-family: var(--mono); }
+/* Syntax colours: Highlight.js classes -> the --syntax-* roles (design/system.md; mapping = pending/syntax-colours.md 1.4). Unlisted classes (tag, punctuation, subst, params,
+   variable, operator, formula) stay --ink. Bold only on keyword, section and strong. Diff: the leading +/- of addition/deletion is the non-colour cue. */
+.wlg-code .hljs-comment { color: var(--syntax-comment, var(--muted)); }
+.wlg-code :is(.hljs-keyword, .hljs-doctag, .hljs-bullet) { color: var(--syntax-keyword); }
+.wlg-code :is(.hljs-string, .hljs-quote, .hljs-regexp, .hljs-link, .hljs-code) { color: var(--syntax-string); }
+.wlg-code :is(.hljs-number, .hljs-literal, .hljs-symbol) { color: var(--syntax-number); }
+.wlg-code :is(.hljs-title, .hljs-section) { color: var(--syntax-function); }
+.wlg-code :is(.hljs-title.class_, .hljs-built_in, .hljs-type, .hljs-selector-id, .hljs-selector-class) { color: var(--syntax-type); }
+.wlg-code :is(.hljs-attr, .hljs-property, .hljs-attribute, .hljs-selector-attr, .hljs-selector-pseudo) { color: var(--syntax-property); }
+.wlg-code :is(.hljs-name, .hljs-meta, .hljs-selector-tag, .hljs-template-tag) { color: var(--syntax-tag); }
+.wlg-code .hljs-addition { color: var(--syntax-diff-add); }
+.wlg-code .hljs-deletion { color: var(--syntax-diff-del); }
+.wlg-code :is(.hljs-keyword, .hljs-section, .hljs-strong) { font-weight: 700; }
+.wlg-code .hljs-emphasis { font-style: italic; }
+.wlg-code__bar { display: flex; align-items: center; justify-content: space-between; gap: var(--pair-gap); margin-bottom: var(--space-2); }
+.wlg-code__copy { min-height: var(--target); order: 1; }
+.wlg-code__bar > .wlg-label:first-child { margin-right: auto; }
+.wlg-code__bar { justify-content: flex-end; }
+/* Copy needs JS (hidden is only set by JS; the class is added by it). */
+html:not(.wlg-js) .wlg-code__copy { display: none; }

@@ -1,0 +1,136 @@
+/* Wireframe Liquid Glass tokens — canonical source (documented in design/system.md). Two independent axes: palette (data-theme) and glass finish (data-glass). */
+/* Breakpoints cannot be custom properties (CSS does not allow var() in a media or container condition), so their policy is stated here, not tokenized.
+   Breakpoint policy (decided, docs/decisions.md): components respond to their container width (as the page index already does at 46rem); the page skeleton has ONE viewport breakpoint; every value is in rem. The current mix (26, 30, 35, 40, 46, 48rem across viewport and container) is to be reduced to this policy; the single skeleton value is chosen in the "Document page" board. */
+:root {
+  --serif: Georgia, serif;
+  --mono: ui-monospace, Consolas, monospace;
+  --sans: system-ui, sans-serif;
+
+  /* Spacing scale (4px base; 4/8/12/16/24/32). Pick by relationship, not by eye. */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  /* Layout margin: responsive page gutter. Never use it inside a component. */
+  --gutter: clamp(1rem, 3vw, 2.5rem);
+
+  /* Heading sizes. PROVISIONAL: these hold today's values unchanged (canon h1-h3 share one clamp; the generated document's section h3 and h4 use the two below); the real scale is fixed when the "Document page" board exists. Fluid with a rem floor and ceiling. */
+  --text-h1: clamp(1.5rem, 3vw, 2.2rem);
+  --text-h2: clamp(1.5rem, 3vw, 2.2rem);
+  --text-h3: clamp(1.25rem, 2.4vw, 1.6rem);
+  --text-h4: 1.1rem;                /* fixed today: floor = ceiling */
+
+  /* Widths. --page-max is the widest the page shell grows (the board wrapper, the picker bar, the generated page with an index); --measure is the reading measure of a text block. The column widths of a page with and without an index (42rem, 48rem) and the index column (15rem) stay literals until the "Document page" board decides them. */
+  --page-max: 72rem;
+  --measure: 62ch;
+
+  /* Component spacing, separate from the gutter. */
+  --pair-gap: var(--space-2);       /* items that belong together: tabs, links, label + field */
+  --group-gap: var(--space-4);      /* controls in a group, blocks inside a surface */
+  --section-gap: var(--space-8);    /* sections of a page or board */
+  --inset: var(--space-2);          /* padding of a glass shell that hugs its controls */
+  --surface-pad: var(--space-4);    /* padding of a panel, form or code block */
+  --dialog-pad: var(--space-6);
+  --control-pad-y: var(--space-2);
+  --control-pad-x: var(--space-4);
+  --target: 44px;                   /* minimum touch target */
+
+  /* Geometry. Concentric rule: outer radius = inner radius + inset (24 = 16 + 8). */
+  --radius-outer: 24px;
+  --radius-inner: 16px;
+  --radius-pill: 999px;             /* fully rounded ends: buttons, flags, numbered dots */
+  --radius-sm: 4px;                 /* small chips and swatches */
+
+  --spring: cubic-bezier(.34, 1.56, .64, 1);
+  --duration-fast: .16s;            /* quick state changes: hover, current, pointer light */
+  --ease: ease;                     /* the easing of those quick transitions */
+
+  /* Focus ring: a --ring-width outline in --state-edge, --ring-offset away from the element (the paper-coloured gap of the two-tone ring is the same distance). */
+  --ring-width: 3px;
+  --ring-offset: 3px;
+
+  /* Layers. Dialogs use the native top layer, so they have no z-index; light layers inside an isolated stacking context (-1) stay local to their rule. */
+  --z-nav: 2;                       /* the sticky page index */
+  --z-header: 3;                    /* the picker bar, always above the page index */
+
+  color-scheme: dark;
+}
+
+/* Resolver: palette roles x optic amounts, evaluated on the CONSUMER itself (a custom property that uses var() is computed where it is
+   declared, so declaring these on an ancestor would freeze the palette of that ancestor). Add your own control to this selector list (.wlg-glass-material is the generic opt-in for a control that is not .wlg-glass), or
+   copy the declarations onto it. Consume: background: var(--finish-solid); then under @supports (backdrop-filter: blur(1px)) use
+   var(--finish-fill) with backdrop-filter: blur(var(--optic-blur)) saturate(var(--optic-sat)); keep --finish-solid under reduced transparency. */
+.wlg-glass,
+.wlg-glass-material {
+  --finish-body: color-mix(in srgb, var(--palette-glass-tint) var(--optic-tint), var(--palette-glass-base, var(--surface)));
+  --finish-body-on: color-mix(in srgb, var(--palette-glass-tint) var(--optic-tint), var(--palette-glass-selected, var(--tint)));
+  --finish-fill: color-mix(in srgb, var(--finish-body) var(--optic-fill), transparent);
+  --finish-fill-hover: color-mix(in srgb, var(--finish-body) var(--optic-fill-hover), transparent);
+  --finish-fill-on: color-mix(in srgb, var(--finish-body-on) var(--optic-fill-on), transparent);
+  --finish-solid: color-mix(in srgb, var(--palette-glass-tint) var(--optic-tint), var(--palette-glass-fallback, var(--surface)));
+  --finish-solid-on: color-mix(in srgb, var(--palette-glass-tint) var(--optic-tint), var(--palette-glass-fallback-selected, var(--tint)));
+  --finish-edge: color-mix(in srgb, var(--glass-edge) var(--optic-edge), transparent);
+  --finish-shadow: inset 0 1px 0 color-mix(in srgb, var(--palette-highlight, white) var(--optic-highlight), transparent), 0 var(--optic-drop-y) var(--optic-drop-blur) color-mix(in srgb, var(--palette-shadow) var(--optic-drop-alpha), transparent);
+  --finish-stripe-1: inset var(--optic-stripe) 0 0 var(--palette-mark-1);
+  --finish-stripe-2: inset var(--optic-stripe) 0 0 var(--palette-mark-2);
+  --finish-stripe-3: inset var(--optic-stripe) 0 0 var(--palette-mark-3);
+}
+
+/* ---- Base rules and shared controls. core.css is the single shared sheet: the tokens above come first and the base rules follow. ---- */
+/* Wireframe Liquid Glass components — canonical source. Requires the tokens above in this file. Prefix: wlg-. No dependencies. */
+.wlg-page { margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.65 var(--sans); }
+.wlg-page *, .wlg-page *::before, .wlg-page *::after { box-sizing: border-box; }
+.wlg-page a { color: var(--accent); }
+.wlg-page :focus-visible { outline: var(--ring-width) solid var(--state-edge, var(--accent)); outline-offset: var(--ring-offset); }
+.wlg-page h1, .wlg-page h2, .wlg-page h3 { font: 500 1rem/1.15 var(--serif); margin: .3em 0; }
+/* Sizes: the --text-h* tokens (PROVISIONAL, see the tokens above in this file). Today the canon h3 shares the h2 size; --text-h3 is the generated document's section h3. */
+.wlg-page h1 { font-size: var(--text-h1); }
+.wlg-page h2 { font-size: var(--text-h2); }
+.wlg-page h3 { font-size: var(--text-h2); }
+/* The label style (mono, bold, small, spaced, uppercase) is ONE rule shared by .wlg-label and the pattern parts that read as labels (their own colour, width and spacing stay in patterns.css; the Comparison row headers and flag repeat it in the Comparison component's own CSS). */
+.wlg-label, .wlg-steps__expect::before, .wlg-timeline time, .wlg-timeline__kind {
+  font: 700 .75rem/1.5 var(--mono); letter-spacing: .08em; text-transform: uppercase;
+}
+.wlg-label { color: var(--muted); }
+[hidden] { display: none !important; }
+
+/* Glass surface: opaque fallback first, enhancement second. Use only on controls. One material path for every page: the palette comes from data-theme and the optics from data-glass
+   (the tokens above in this file), and an absent, empty or unknown value resolves to the defaults (Graphite Mono, Tinted Separation), so no attribute is needed. Without color-mix() the surface stays the opaque --surface. */
+.wlg-glass { position: relative; background: var(--surface); border: 1px solid var(--glass-edge); border-radius: var(--radius-outer); }
+@supports (color: color-mix(in srgb, red 50%, blue)) {
+  .wlg-glass { background: var(--finish-solid); border-color: var(--finish-edge); box-shadow: var(--finish-shadow); }
+  @supports (backdrop-filter: blur(1px)) {
+    .wlg-glass { background: var(--finish-fill); backdrop-filter: blur(var(--optic-blur)) saturate(var(--optic-sat)); }
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .wlg-glass { background: var(--finish-solid); backdrop-filter: none; }
+  }
+}
+
+/* Controls */
+.wlg-button, .wlg-input, .wlg-select { color: inherit; font: inherit; min-height: var(--target);
+  padding: var(--control-pad-y) var(--control-pad-x);
+  border: 1px solid var(--edge-strong); border-radius: var(--radius-inner); background: var(--surface); }
+.wlg-input, .wlg-select { width: 100%; }
+.wlg-button { cursor: pointer; }
+.wlg-button:hover { background: var(--tint); }
+.wlg-button--primary, .wlg-button--primary:hover { color: var(--action-on, var(--on-accent)); background: var(--action-fill, var(--accent)); border-color: var(--glass-edge);
+  border-radius: var(--radius-pill); transition: scale .25s var(--spring); }
+.wlg-button--primary:active { scale: .96; }
+.wlg-field { display: grid; gap: var(--space-1); min-width: 0; font-size: .875rem; font-weight: 650; }
+
+/* Form: radius = inner + surface padding keeps fields concentric with the shell. */
+.wlg-form { padding: var(--surface-pad); display: grid; gap: var(--group-gap); border-radius: calc(var(--radius-inner) + var(--surface-pad)); }
+.wlg-form__fields { display: flex; flex-wrap: wrap; gap: var(--group-gap); }
+.wlg-form__fields > :first-child { flex: 1 1 calc((26rem - var(--group-gap)) / 3); }
+.wlg-form__fields > :nth-child(2) { flex: 2 1 calc((26rem - var(--group-gap)) * 2 / 3); }
+.wlg-form output { display: block; color: var(--muted); font-size: .875rem; }
+
+/* Motion */
+@media (prefers-reduced-motion: reduce) {
+  .wlg-button--primary { transition: none; }
+  .wlg-button--primary:active { scale: 1; }
+}

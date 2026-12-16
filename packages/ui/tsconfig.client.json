@@ -1,0 +1,24 @@
+{
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": false,
+    "noEmit": true,
+    "strict": true,
+    "target": "ESNext",
+    "lib": ["ESNext", "DOM"],
+    "types": [],
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "skipLibCheck": true
+  },
+  "include": [
+    "client-globals.d.ts",
+    "dialog.js",
+    "init.js",
+    "components/tabs/client.mjs",
+    "components/dock/dock.js",
+    "components/page-index/page-index.js",
+    "components/code/code.js",
+    "components/modal/modal.js"
+  ]
+}

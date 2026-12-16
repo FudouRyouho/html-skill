@@ -1,0 +1,29 @@
+/* Select: closed control only (native popup menu and keyboard stay). Chevron is two gradients in currentColor: no image, no URL. */
+.wlg-select { appearance: none; cursor: pointer; padding-right: calc(var(--control-pad-x) + var(--space-6)); text-overflow: ellipsis;
+  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(-45deg, transparent 50%, currentColor 50%);
+  background-position: calc(100% - var(--space-4) - 4px) 50%, calc(100% - var(--space-4)) 50%; background-size: 4px 4px; background-repeat: no-repeat; }
+.wlg-select:hover:not(:disabled) { background-color: var(--tint); }
+.wlg-select:focus-visible { border-color: var(--state-edge, var(--accent)); }
+.wlg-select:disabled { cursor: not-allowed; opacity: .55; }
+/* Enhanced select (progressive enhancement; ONE isolated layer, removable as a unit). Engines that know `appearance: base-select` get a themed picker; every other engine keeps the closed face above and its native popup.
+   Token-only: no image, no script, no new custom property. State is read with `:open` and `option:checked`; there is no data-open. Selected and hovered option = --tint + a 3px inset bar in the state role + a checkmark in --accent-on-tint
+   (the system's selection pattern, never an accent fill). The popup border is --edge-strong (3:1 on paper, surface and tint). The browser's own ::picker-icon triangle replaces the gradient chevron here.
+   Keyboard difference: ArrowDown on a CLOSED enhanced select opens the picker (the classic select changes its value). `input` and `change` fire as on the classic select. */
+@supports (appearance: base-select) {
+  .wlg-select:not([multiple], [size]:not([size="1"])), .wlg-select:not([multiple], [size]:not([size="1"]))::picker(select) { appearance: base-select; }
+  .wlg-select:not([multiple], [size]:not([size="1"])) { position: relative; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; overflow: hidden; background-image: none;
+    padding-block: 0; padding-inline: var(--control-pad-x) calc(var(--control-pad-x) + var(--space-6)); line-height: calc(var(--target) - 2px); }
+  .wlg-select:not([multiple], [size]:not([size="1"]))::picker-icon { position: absolute; inset-inline-end: var(--control-pad-x); top: 50%; translate: 0 -50%; color: inherit; }
+  .wlg-select:not([multiple], [size]:not([size="1"])):open::picker-icon { rotate: 180deg; }
+  .wlg-select:not([multiple], [size]:not([size="1"]))::picker(select) { color: var(--ink); background: var(--surface); border: 1px solid var(--edge-strong); border-radius: var(--radius-inner);
+    padding: var(--space-1); box-shadow: none; max-inline-size: calc(100vw - 2 * var(--space-2)); }
+  .wlg-select:not([multiple], [size]:not([size="1"])) option { display: flex; align-items: center; gap: var(--space-2); min-height: var(--target); padding: 0 var(--control-pad-x);
+    border-radius: calc(var(--radius-inner) - var(--space-1)); line-height: normal; white-space: normal; overflow-wrap: anywhere; }
+  .wlg-select:not([multiple], [size]:not([size="1"])) option:hover, .wlg-select:not([multiple], [size]:not([size="1"])) option:checked { background: var(--tint); box-shadow: inset 3px 0 0 var(--state-edge, var(--accent)); }
+  .wlg-select:not([multiple], [size]:not([size="1"])) option:dir(rtl):hover, .wlg-select:not([multiple], [size]:not([size="1"])) option:dir(rtl):checked { box-shadow: inset -3px 0 0 var(--state-edge, var(--accent)); }
+  .wlg-select:not([multiple], [size]:not([size="1"])) option::checkmark { color: var(--accent-on-tint, var(--accent)); }
+  .wlg-select:not([multiple], [size]:not([size="1"])) option:focus-visible { outline: var(--ring-width) solid var(--state-edge, var(--accent)); outline-offset: calc(-1 * var(--ring-width)); }
+  @media (prefers-reduced-motion: no-preference) {
+    .wlg-select:not([multiple], [size]:not([size="1"]))::picker-icon { transition: rotate var(--duration-fast) var(--ease); }
+  }
+}

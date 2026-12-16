@@ -1,0 +1,13 @@
+/* Glass pointer response: portable and theme-independent. Add data-glass-fx to a FUNCTIONAL glass surface (controls, nav, dialog),
+   never to prose, code, tables, opaque result tiles or solid primary actions. Needs glass-effects.js for the moving highlight;
+   without JavaScript the same highlight shows at its default spot (top centre) while a fine pointer hovers. Uses --px/--py (the pointer,
+   in px from the surface's top-left). The light is the current --accent at low alpha (4.8% wide + 3.3% core, about 8% combined at the pointer, same colour in both layers),
+   never a palette fill or finish value, so ink stays readable. Without color-mix() it falls back to the earlier static white (and without light-dark() to its dark values). */
+[data-glass-fx]{isolation:isolate}
+[data-glass-fx]:not(dialog){position:relative}
+[data-glass-fx]::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity var(--duration-fast) var(--ease);--glx-wide:rgb(255 255 255/.045);--glx-core:rgb(255 255 255/.03);background:radial-gradient(circle 36px at var(--px,50%) var(--py,0%),var(--glx-core),transparent),radial-gradient(circle 140px at var(--px,50%) var(--py,0%),var(--glx-wide),transparent 85%)}
+@supports(color:light-dark(red,blue)){[data-glass-fx]::before{--glx-wide:light-dark(rgb(255 255 255/.34),rgb(255 255 255/.045));--glx-core:light-dark(rgb(255 255 255/.2),rgb(255 255 255/.03))}}
+@supports(color:color-mix(in srgb,red 5%,transparent)){[data-glass-fx]::before{--glx-wide:color-mix(in srgb,var(--accent,white) 4.8%,transparent);--glx-core:color-mix(in srgb,var(--accent,white) 3.3%,transparent)}}
+@media(hover:hover) and (pointer:fine){[data-glass-fx]:hover::before{opacity:1}}
+@media(prefers-reduced-motion:reduce){[data-glass-fx]::before{transition:none}}
+@media(prefers-reduced-transparency:reduce){[data-glass-fx]::before{content:none}}

@@ -1,0 +1,42 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://html-skill.local/schemas/select.schema.json",
+  "title": "Select component",
+  "description": "Board fixtures only; trusted author HTML fields, where used by other board components, are never accepted from page JSON. Open contract points: 1. Label wrappers. 2. Multiple selection. 3. Option groups.",
+  "additionalProperties": false,
+  "type": "object",
+  "required": [
+    "type",
+    "name",
+    "options"
+  ],
+  "properties": {
+    "type": {
+      "const": "select"
+    },
+    "name": {
+      "type": "string"
+    },
+    "options": {
+      "type": "array",
+      "items": {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "label"
+        ],
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "value": {
+            "type": "string"
+          },
+          "selected": {
+            "type": "boolean"
+          }
+        }
+      }
+    }
+  }
+}

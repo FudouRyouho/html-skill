@@ -1,0 +1,55 @@
+// HTML text and attributes must be escaped by the caller; markup is trusted.
+// CSS and individual script contents are rejected if they contain a matching
+// inline closing-tag prefix (case-insensitively). This is not sanitization or
+// CSS/JS semantic validation. Script banners are trusted, but checked too.
+export function checkInline(value: string, kind: 'style' | 'script', name: string): void {
+  if (new RegExp(`</${kind}`, 'i').test(value)) throw new Error(`${name} contains </${kind}`);
+}
+
+export interface PreparedScript {
+  content: string;
+  banner: string | false;
+  /** `module` emits `<script type="module">`; omitted means a classic script. */
+  type?: 'module';
+}
+export interface PreparedDocument {
+  lang: string;
+  title: string;
+  designCss: string;
+  css: string;
+  pickerMarkup: string;
+  body: string;
+  scripts: PreparedScript[];
+}
+
+export function render({ lang, title, designCss, css, pickerMarkup, body, scripts }: PreparedDocument): string {
+  checkInline(designCss, 'style', 'designCss');
+  checkInline(css, 'style', 'css');
+  const scriptHtml = scripts.map(({ content, banner, type }, i) => {
+    checkInline(content, 'script', `scripts[${i}].content`);
+    if (banner !== false) {
+      checkInline(banner, 'script', `scripts[${i}].banner`);
+      if (banner.includes('*/')) throw new Error(`scripts[${i}].banner contains */`);
+    }
+    return `\n<script${type === 'module' ? ' type="module"' : ''}>\n${banner === false ? '' : `/* ${banner} */\n`}${content}\n</script>`;
+  }).join('');
+  return `<!doctype html>
+<html lang="${lang}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${title}</title>
+<style>
+${designCss}
+${css}
+</style>
+</head>
+<body class="wlg-page">
+${pickerMarkup}<main>
+<h1>${title}</h1>
+${body}
+</main>${scriptHtml}
+</body>
+</html>
+`;
+}

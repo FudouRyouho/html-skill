@@ -1,0 +1,24 @@
+/* In-context page navigation (official; shared by every document board and the Design System board). Prefix: wlg-pn.
+   A floating, opaque --surface index beside reading content that sits directly on --paper (no card). Layout follows the width of
+   .wlg-pn-root (container query), not the screen. No glass, no blur, no pointer light; every colour comes from the active theme tokens. */
+.wlg-pn-root{container-type:inline-size}
+.wlg-pn,.wlg-pn *{box-sizing:border-box}
+.wlg-pn-layout{display:block}
+.wlg-pn-layout>.wlg-pn+.wlg-pn-body{margin-top:var(--space-4)}
+.wlg-pn-body{min-width:0}
+.wlg-pn-body :is(h2,h3)[id]{scroll-margin-top:calc(var(--tp-offset,0px) + var(--target) + var(--space-8))}
+/* --pn-end: the space the page leaves under the layout (boards use 4rem of bottom padding). Sticky travel stops at the padding box, so the index must fit above that space or it is pushed under the page header at the end of the page. */
+.wlg-pn{position:sticky;top:var(--tp-offset,var(--space-2));z-index:var(--z-nav);max-height:min(70vh,28rem,calc(100vh - var(--tp-offset,var(--space-2)) - var(--space-2) - var(--pn-end,4rem)));overflow:auto;padding:var(--inset);border:1px solid var(--line);border-radius:var(--radius-outer);background:var(--surface);color:var(--ink)}
+.wlg-pn__index>summary{display:flex;align-items:center;min-height:var(--target);padding:var(--space-2) var(--space-4);border-radius:var(--radius-inner);cursor:pointer;font-weight:600}
+.wlg-pn__index>summary:focus-visible,.wlg-pn a:focus-visible{outline:var(--ring-width) solid var(--state-edge,var(--accent));outline-offset:var(--ring-offset)}
+.wlg-pn__title{display:none;margin:0;padding:var(--space-2) var(--space-4);font-weight:600}
+.wlg-pn__list,.wlg-pn__sub,.wlg-pn__src{margin:0;padding:0;list-style:none}
+.wlg-pn__sub{margin-left:var(--space-4)}
+.wlg-pn a{display:flex;align-items:center;min-height:var(--target);padding:var(--space-1) var(--space-3);border-radius:var(--radius-inner);color:var(--ink);text-decoration:none;overflow-wrap:anywhere}
+.wlg-pn a:hover{text-decoration:underline;text-underline-offset:.2em;background:var(--paper)}
+.wlg-pn a[aria-current]{background:var(--paper);box-shadow:inset 0 0 0 1px var(--state-edge,var(--accent));font-weight:600}
+.wlg-pn li[data-branch]>a{font-weight:600}
+.wlg-pn__sources{margin-top:var(--space-2);padding-top:var(--space-2);border-top:1px solid var(--line)}
+.wlg-pn__sources .wlg-pn__title{display:block;font-size:.9rem}
+@container(min-width:46rem){.wlg-pn-layout{display:grid;gap:var(--space-4);align-items:start;grid-template-columns:15rem minmax(0,1fr)}.wlg-pn-layout>.wlg-pn+.wlg-pn-body{margin-top:0}.wlg-pn{max-height:calc(100vh - var(--tp-offset,var(--space-2)) - var(--space-2) - var(--pn-end,4rem))}.wlg-pn-body :is(h2,h3)[id]{scroll-margin-top:calc(var(--target) + var(--space-8))}.wlg-pn__index>summary{display:none}.wlg-pn__index:not([open])::details-content{content-visibility:visible;display:block}.wlg-pn__title{display:block}}
+@media(prefers-reduced-motion:no-preference){.wlg-pn a{transition:background-color var(--duration-fast) var(--ease),box-shadow var(--duration-fast) var(--ease)}}
