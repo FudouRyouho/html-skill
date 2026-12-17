@@ -84,12 +84,14 @@ const PICKER_ADAPTER_CSS = `html:not(.wlg-js) .tp-trigger{display:none}`;
 // comfortable measure) instead of leaving a dead gap in its own grid track. Whatever the viewport has beyond the 72rem budget is reserved,
 // deliberately, as free space on the right (future floating content), rather than split into two accidental margins either side of a centered block.
 // Below the breakpoint page-index.css stacks the index as before.
-// Above a 75rem viewport (decided on the "Document page" board), the layout grid gains a third column:
-// index | body | deliberately reserved space for future floating content. The reading column widens to 64rem and centers within its track.
-// Below 75rem the two lines above are unchanged (the existing left-anchored 56rem behavior already shipped).
+// Above a 75rem viewport (decided on the "Document page" board), the 72rem container budget is lifted (main's padding alone keeps the gutter
+// inset) and the layout grid gains a third column: index | body | deliberately reserved space for future floating content, which only exists
+// because the container itself is no longer capped. The reading column widens to 64rem and centers within its track. Below 75rem the two
+// lines above are unchanged (the existing left-anchored 56rem behavior already shipped).
 const NAV_ADAPTER_CSS = `main{max-width:calc(var(--page-max) + 2 * var(--gutter));margin-inline:0}
 .wlg-pn-body{max-width:56rem}
 @media(min-width:75rem){
+main{max-width:100%}
 .wlg-pn-layout{grid-template-columns:minmax(14rem,18rem) minmax(0,3fr) minmax(0,1fr)}
 .wlg-pn-body{max-width:64rem;margin-inline:auto}
 }`;
