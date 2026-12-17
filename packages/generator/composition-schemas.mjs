@@ -24,6 +24,7 @@ export function compositionSchemas(registry, catalog = catalogOf(registry)) {
     type: 'object', additionalProperties: false, required: ['title', 'components'],
     properties: {
       title: { type: 'string', minLength: 1 },
+      description: { description: 'Optional hero subtitle shown under the page title.', type: 'string', minLength: 1 },
       lang: { description: 'BCP 47-like language tag. Defaults to "en" when omitted.', type: 'string', pattern: '^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$' },
       theme: { description: 'Optional named palette; defaults to graphite-mono.', type: 'string', enum: [...THEME_IDS] },
       themePicker: { description: 'Optional. When true the page embeds the Theme Picker (a header with a theme dialog: palette and glass finish, preview, Confirm/Cancel). Defaults to false; when absent or false the output is unchanged.', type: 'boolean' },

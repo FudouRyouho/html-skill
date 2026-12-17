@@ -15,6 +15,8 @@ export interface PreparedScript {
 export interface PreparedDocument {
   lang: string;
   title: string;
+  /** Optional hero subtitle shown under the title. Already HTML-escaped by the caller, same convention as `title`. */
+  description?: string;
   designCss: string;
   css: string;
   pickerMarkup: string;
@@ -22,7 +24,7 @@ export interface PreparedDocument {
   scripts: PreparedScript[];
 }
 
-export function render({ lang, title, designCss, css, pickerMarkup, body, scripts }: PreparedDocument): string {
+export function render({ lang, title, description, designCss, css, pickerMarkup, body, scripts }: PreparedDocument): string {
   checkInline(designCss, 'style', 'designCss');
   checkInline(css, 'style', 'css');
   const scriptHtml = scripts.map(({ content, banner, type }, i) => {
@@ -46,7 +48,7 @@ ${css}
 </head>
 <body class="wlg-page">
 ${pickerMarkup}<main>
-<h1>${title}</h1>
+<header class="hero"><h1>${title}</h1>${description ? `\n<p>${description}</p>` : ''}</header>
 ${body}
 </main>${scriptHtml}
 </body>

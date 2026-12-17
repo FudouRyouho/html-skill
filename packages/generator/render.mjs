@@ -79,10 +79,20 @@ export function createPageBlockContexts(manifests, adapters) {
 const PICKER_ADAPTER_CSS = `html:not(.wlg-js) .tp-trigger{display:none}`;
 
 // Layout glue for the page index (emitted only with `index: true`, after page-index.css). The 42rem reading column is below the 46rem breakpoint
-// of page-index.css, so with an index the page container is widened to 72rem (the picker bar's maximum) and the index sits left of a text
-// column capped at 48rem (a comfortable measure). Below the breakpoint page-index.css stacks the index as before.
-const NAV_ADAPTER_CSS = `main{max-width:calc(var(--page-max) + 2 * var(--gutter))}
-.wlg-pn-body{max-width:48rem}`;
+// of page-index.css, so with an index the page container is widened to 72rem (the picker bar's maximum) and left-anchored (not centered like
+// the plain reading page): the index sits flush against the gutter, and the text column fills the rest of that 72rem budget (56rem, still a
+// comfortable measure) instead of leaving a dead gap in its own grid track. Whatever the viewport has beyond the 72rem budget is reserved,
+// deliberately, as free space on the right (future floating content), rather than split into two accidental margins either side of a centered block.
+// Below the breakpoint page-index.css stacks the index as before.
+// Above a 75rem viewport (decided on the "Document page" board, design/src/01-document-page.html), the layout grid gains a third column:
+// index | body | deliberately reserved space for future floating content. The reading column widens to 64rem and centers within its track.
+// Below 75rem the two lines above are unchanged (the existing left-anchored 56rem behavior already shipped).
+const NAV_ADAPTER_CSS = `main{max-width:calc(var(--page-max) + 2 * var(--gutter));margin-inline:0}
+.wlg-pn-body{max-width:56rem}
+@media(min-width:75rem){
+.wlg-pn-layout{grid-template-columns:minmax(14rem,18rem) minmax(0,3fr) minmax(0,1fr)}
+.wlg-pn-body{max-width:64rem;margin-inline:auto}
+}`;
 
 function neededComponents(placed, picker, navigation) {
   const needed = new Set(placed);
@@ -186,7 +196,8 @@ export function renderPage(page, components, highlight, diagrams, design = loadD
   const css = pageStyles(needed, sections, picker, navigation);
   const script = pageScripts(needed, placed, picker, navigation, dialog, copy);
   return documentRender({
-    lang: escapeHtml(lang), title: escapeHtml(page.title), designCss, css,
+    lang: escapeHtml(lang), title: escapeHtml(page.title),
+    description: page.description ? escapeHtml(page.description) : undefined, designCss, css,
     pickerMarkup: picker ? `${picker.markup(page.title, page.theme)}\n` : "",
     body: navigation ? `<div class="wlg-pn-root"><div class="wlg-pn-layout">\n${pageIndexRender({ entries: indexEntries(sections, anchors) })}\n<div class="wlg-pn-body">\n${body}\n</div></div></div>` : body,
     scripts: script,

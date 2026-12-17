@@ -8,10 +8,19 @@ import { render } from './document.mts';
     const lang = escapeHtml(page.lang), title = escapeHtml(page.title);
     const css = 'main{max-width:42rem;margin:0 auto;padding:var(--section-gap) var(--gutter)}';
     // Frozen byte-for-byte shell of the original generator for empty pages.
-    const expected = `<!doctype html>\n<html lang="${lang}">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>${title}</title>\n<style>\n\n${css}\n</style>\n</head>\n<body class="wlg-page">\n<main>\n<h1>${title}</h1>\n\n</main>\n</body>\n</html>\n`;
+    const expected = `<!doctype html>\n<html lang="${lang}">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>${title}</title>\n<style>\n\n${css}\n</style>\n</head>\n<body class="wlg-page">\n<main>\n<header class="hero"><h1>${title}</h1></header>\n\n</main>\n</body>\n</html>\n`;
     assert.equal(render({ lang, title, designCss: '', css, pickerMarkup: '', body: '', scripts: [] }), expected);
     assert.equal(renderPage(page, [], undefined, undefined, []), expected);
   }
+});
+
+test('hero header omits the description paragraph when absent and includes it when present', () => {
+  const base = { lang: 'en', title: 'T', designCss: '', css: '', pickerMarkup: '', body: '', scripts: [] };
+  const withoutDescription = render(base);
+  assert.ok(withoutDescription.includes('<header class="hero"><h1>T</h1></header>'));
+  assert.ok(!withoutDescription.includes('<p>'));
+  const withDescription = render({ ...base, description: 'A subtitle &amp; more' });
+  assert.ok(withDescription.includes('<header class="hero"><h1>T</h1>\n<p>A subtitle &amp; more</p></header>'));
 });
 
 test('root validates raw CSS and script contents and preserves valid script bytes', () => {

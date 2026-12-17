@@ -17,9 +17,9 @@
   /* Layout margin: responsive page gutter. Never use it inside a component. */
   --gutter: clamp(1rem, 3vw, 2.5rem);
 
-  /* Heading sizes. PROVISIONAL: these hold today's values unchanged (canon h1-h3 share one clamp; the generated document's section h3 and h4 use the two below); the real scale is fixed when the "Document page" board exists. Fluid with a rem floor and ceiling. */
-  --text-h1: clamp(1.5rem, 3vw, 2.2rem);
-  --text-h2: clamp(1.5rem, 3vw, 2.2rem);
+  /* Heading sizes. h1/h2 decided from the "Document page" board (design/src/01-document-page.html): h1 clamp(2.6rem, 7vw, 5.5rem), h2 clamp(1.8rem, 3vw, 2.5rem). h3/h4 remain unaddressed by that board and stay as-is (the generated document's section h3 and h4 use the two below). Fluid with a rem floor and ceiling. */
+  --text-h1: clamp(2.6rem, 7vw, 5.5rem);
+  --text-h2: clamp(1.8rem, 3vw, 2.5rem);
   --text-h3: clamp(1.25rem, 2.4vw, 1.6rem);
   --text-h4: 1.1rem;                /* fixed today: floor = ceiling */
 
@@ -85,11 +85,16 @@
 .wlg-page *, .wlg-page *::before, .wlg-page *::after { box-sizing: border-box; }
 .wlg-page a { color: var(--accent); }
 .wlg-page :focus-visible { outline: var(--ring-width) solid var(--state-edge, var(--accent)); outline-offset: var(--ring-offset); }
-.wlg-page h1, .wlg-page h2, .wlg-page h3 { font: 500 1rem/1.15 var(--serif); margin: .3em 0; }
-/* Sizes: the --text-h* tokens (PROVISIONAL, see the tokens above in this file). Today the canon h3 shares the h2 size; --text-h3 is the generated document's section h3. */
+.wlg-page h1, .wlg-page h2, .wlg-page h3 { font: 500 1rem/1.1 var(--serif); margin: .3em 0; }
+/* Sizes: the --text-h* tokens (see the tokens above in this file; h1/h2 decided from the "Document page" board). Today the canon h3 shares the h2 size; --text-h3 is the generated document's section h3. */
 .wlg-page h1 { font-size: var(--text-h1); }
 .wlg-page h2 { font-size: var(--text-h2); }
 .wlg-page h3 { font-size: var(--text-h2); }
+.wlg-page h1 { letter-spacing: -.055em; }
+/* Document hero: decorative background behind the title, decided from the "Document page" board (design/src/01-document-page.html). */
+.wlg-page .hero{border-bottom:1px solid var(--line);padding-block:2.7rem 1.8rem;position:relative;isolation:isolate}
+.wlg-page .hero::after{content:"";position:absolute;inset:0;z-index:-1;opacity:.34;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 27px,var(--line) 28px 29px),repeating-linear-gradient(90deg,transparent 0 27px,var(--line) 28px 29px);mask-image:linear-gradient(105deg,transparent 30%,black)}
+.wlg-page .hero p{max-width:55ch;color:var(--muted)}
 /* The label style (mono, bold, small, spaced, uppercase) is ONE rule shared by .wlg-label and the pattern parts that read as labels (their own colour, width and spacing stay in patterns.css; the Comparison row headers and flag repeat it in the Comparison component's own CSS). */
 .wlg-label, .wlg-steps__expect::before, .wlg-timeline time, .wlg-timeline__kind {
   font: 700 .75rem/1.5 var(--mono); letter-spacing: .08em; text-transform: uppercase;
