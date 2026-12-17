@@ -36,8 +36,13 @@ function* linksOfBlock(b, i) {
   if (b.type === "paragraph") yield* linksIn(b.text, `${p}/text`);
   else if (b.type === "list") for (let k = 0; k < b.items.length; k++) yield* linksIn(b.items[k], `${p}/items/${k}`);
 }
+// A body cell is either a plain Cell or { span, cell: Cell } (colspan); never an array (a run array is handled by linksIn itself).
+const isSpanCell = (c) => c !== null && typeof c === "object" && !Array.isArray(c) && "span" in c;
 function* linksOfTable(t) {
-  for (let r = 0; r < t.rows.length; r++) for (let c = 0; c < t.rows[r].length; c++) yield* linksIn(t.rows[r][c], `/rows/${r}/${c}`);
+  for (let r = 0; r < t.rows.length; r++) for (let c = 0; c < t.rows[r].length; c++) {
+    const raw = t.rows[r][c];
+    yield* isSpanCell(raw) ? linksIn(raw.cell, `/rows/${r}/${c}/cell`) : linksIn(raw, `/rows/${r}/${c}`);
+  }
 }
 
 const unknownLink = (target) => `link target ${JSON.stringify(target)} is not a section anchor of this document (anchors come from the section titles by the slug rule, written without '#')`;
@@ -66,8 +71,13 @@ export function checkSections(entries, tables = []) {
     const noun = b.type === "comparison" ? "comparison" : "table";
     const precheck = legacyTablePrecheck(b, file);
     if (precheck) return precheck;
+    const rowHeaders = b.type === "comparison" || b.rowHeaders === true;
     for (let r = 0; r < b.rows.length; r++) {
-      if (b.rows[r].length !== b.columns.length) return { file, pointer: `/rows/${r}`, message: `${noun} row ${r} has ${b.rows[r].length} cells but there are ${b.columns.length} columns` };
+      const row = b.rows[r];
+      if (rowHeaders && row.length > 0 && isSpanCell(row[0])) return { file, pointer: `/rows/${r}/0`, message: `${noun} row ${r}'s first cell is the row header and cannot span columns` };
+      let total = 0;
+      for (const cell of row) total += isSpanCell(cell) ? cell.span : 1;
+      if (total !== b.columns.length) return { file, pointer: `/rows/${r}`, message: `${noun} row ${r} has ${total} column${total === 1 ? "" : "s"} of cells (spans counted) but there are ${b.columns.length} columns` };
     }
     // A comparison's recommended column is a 0-based index into `columns`; column 0 holds the criteria (the schema checks integer and minimum 1, the upper bound needs columns.length).
     if (b.type === "comparison" && b.recommended !== undefined && b.recommended >= b.columns.length) {

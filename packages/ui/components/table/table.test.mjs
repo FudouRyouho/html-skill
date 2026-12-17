@@ -14,7 +14,7 @@ const fx = (name) => fixtures.find((f) => f.name === name).data;
 const wrap = (id, caption, head, body) => `<div class="doc-table-wrap" role="region" tabindex="0" aria-labelledby="${id}"><table class="doc-table"><caption id="${id}">${caption}</caption><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
 
 test('fixtures: names in order, each has the table type', () => {
-  assert.deepEqual(fixtures.map((f) => f.name), ['plain', 'row-headers', 'code-runs']);
+  assert.deepEqual(fixtures.map((f) => f.name), ['plain', 'row-headers', 'extensions', 'spanned', 'code-runs']);
   for (const f of fixtures) assert.equal(f.data.type, 'table');
 });
 
@@ -45,6 +45,45 @@ test('rowHeaders false or absent renders td for every body cell', () => {
     assert.equal((html.match(/<td>/g) || []).length, 9);
   }
   assert.equal(render({ ...fx('row-headers'), rowHeaders: false }), render({ ...fx('row-headers'), rowHeaders: undefined }));
+});
+
+test('markup of the extensions fixture: dividers, zebra and stickyFirstColumn each add their own data-* attribute on <table>', () => {
+  const html = render(fx('extensions'));
+  assert.ok(html.includes('<table class="doc-table" data-dividers data-zebra data-sticky-col>'));
+});
+
+test('markup of the spanned fixture: a { span, cell } body cell renders one td with colspan, not two cells', () => {
+  const html = render(fx('spanned'));
+  assert.equal(html, wrap('table-1-caption', 'Backup schedule by tier',
+    '<th scope="col">Tier</th><th scope="col">Weekdays</th><th scope="col">Weekend</th>',
+    '<tr><th scope="row">Free</th><td>No backup</td><td>No backup</td></tr><tr><th scope="row">Pro</th><td colspan="2">Nightly, every day</td></tr>'));
+});
+
+test('a span of 1 column never adds a colspan attribute, matching a plain cell byte for byte', () => {
+  const plain = { type: 'table', caption: 'c', columns: ['A', 'B'], rows: [['x', 'y']] };
+  const spanned = { type: 'table', caption: 'c', columns: ['A', 'B'], rows: [['x', { span: 1, cell: 'y' }]] };
+  assert.equal(render(spanned), render(plain));
+});
+
+test('a spanned cell that covers the recommended column still gets ctx.column\'s attrs (Comparison inherits this for free)', () => {
+  const data = { type: 'table', caption: 'c', rowHeaders: true, columns: ['Criterion', 'A', 'B'], rows: [['Both', { span: 2, cell: 'Yes' }]] };
+  const html = render(data, { column: (k) => (k === 2 ? { attrs: ' data-pick' } : undefined) });
+  assert.ok(html.includes('<td colspan="2" data-pick>Yes</td>'));
+});
+
+test('dividers, zebra and stickyFirstColumn are independent, opt-in and default false (absent and false render the same, no attributes)', () => {
+  const base = fx('row-headers');
+  assert.doesNotMatch(render(base), /data-dividers|data-zebra|data-sticky-col/);
+  assert.equal(render({ ...base, dividers: false, zebra: false, stickyFirstColumn: false }), render(base));
+  assert.ok(render({ ...base, dividers: true }).includes('<table class="doc-table" data-dividers>'));
+  assert.ok(render({ ...base, zebra: true }).includes('<table class="doc-table" data-zebra>'));
+  assert.ok(render({ ...base, stickyFirstColumn: true }).includes('<table class="doc-table" data-sticky-col>'));
+  assert.ok(render({ ...base, dividers: true, zebra: true }).includes('<table class="doc-table" data-dividers data-zebra>'));
+});
+
+test('the opt-in flags are data attributes, not classes, so they compose with ctx.tableClass unchanged (Comparison keeps its own modifier class)', () => {
+  const html = render(fx('extensions'), { tableClass: 'wlg-compare' });
+  assert.ok(html.includes('<table class="doc-table wlg-compare" data-dividers data-zebra data-sticky-col>'));
 });
 
 test('a row header holds runs like any cell', () => {
@@ -157,4 +196,13 @@ test('table.css holds the layout contract once: scroll wrapper with focus ring, 
   assert.doesNotMatch(css.replace(/\/\*[\s\S]*?\*\//g, ''), /#[0-9a-f]{3,8}\b|rgb\(|hsl\(/i);
   assert.doesNotMatch(css, /<\/style|<!--/i);
   assert.doesNotMatch(css.replace(/\/\*[\s\S]*?\*\//g, ''), /@import|url\s*\(|https?:\/\//i);
+});
+
+test('table.css: dividers/zebra/sticky-first-column are opt-in via data-* attribute selectors, token-only, additive to the layout contract', () => {
+  assert.match(css, /\.doc-table\[data-dividers\][^{]*\{border-left:1px solid var\(--line\)\}/);
+  assert.match(css, /\.doc-table\[data-dividers\][^{]*:first-child[^{]*\{border-left:0\}/);
+  assert.match(css, /\.doc-table\[data-zebra\] tbody tr:nth-child\(even\)\{background:var\(--tint\)\}/);
+  assert.match(css, /\.doc-table\[data-sticky-col\][^{]*\{position:sticky;left:0;background:var\(--surface\);z-index:1\}/);
+  assert.match(css, /\.doc-table\[data-sticky-col\][^{]*tbody[^{]*\{position:sticky;left:0;background:var\(--paper\);z-index:1\}/);
+  assert.doesNotMatch(css.replace(/\/\*[\s\S]*?\*\//g, ''), /#[0-9a-f]{3,8}\b|rgb\(|hsl\(/i);
 });

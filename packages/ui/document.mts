@@ -46,7 +46,10 @@ export function validateDocumentLinks(tree: Node): TreeIssue[] {
   }
   function visit(current: Node, path: string): void {
     if (current.type === 'table' || current.type === 'comparison') {
-      (current.rows as unknown[][]).forEach((row, r) => row.forEach((cell, c) => links(cell, `${path}/rows/${r}/${c}`)));
+      (current.rows as unknown[][]).forEach((row, r) => row.forEach((cell, c) => {
+        const wrapped = isSpanCell(cell);
+        links(wrapped ? (cell as { cell: unknown }).cell : cell, wrapped ? `${path}/rows/${r}/${c}/cell` : `${path}/rows/${r}/${c}`);
+      }));
     }
     for (const [slot, children] of Object.entries(current.children ?? {})) {
       const key = slot.replaceAll('~', '~0').replaceAll('/', '~1');
@@ -57,6 +60,9 @@ export function validateDocumentLinks(tree: Node): TreeIssue[] {
   return issues;
 }
 
+// A body cell is either a plain Cell or { span, cell: Cell } (colspan); never an array (a run array is handled by links/runs itself).
+const isSpanCell = (c: unknown): c is { span: number; cell: unknown } => c !== null && typeof c === 'object' && !Array.isArray(c) && 'span' in c;
+
 /** Validate table composition after tree placement and component shape validation. */
 export function validateDocumentTables(tree: Node): TreeIssue[] {
   const issues: TreeIssue[] = [];
@@ -65,8 +71,14 @@ export function validateDocumentTables(tree: Node): TreeIssue[] {
       const columns = current.columns as string[];
       const rows = current.rows as unknown[][];
       const noun = current.type;
+      const rowHeaders = noun === 'comparison' || current.rowHeaders === true;
       for (const [r, row] of rows.entries()) {
-        if (row.length !== columns.length) issues.push({ code: 'table-row-width', path: `${path}/rows/${r}`, message: `${noun} row ${r} has ${row.length} cells but there are ${columns.length} columns` });
+        if (rowHeaders && row.length > 0 && isSpanCell(row[0])) {
+          issues.push({ code: 'table-row-width', path: `${path}/rows/${r}/0`, message: `${noun} row ${r}'s first cell is the row header and cannot span columns` });
+          continue;
+        }
+        const total = row.reduce((sum: number, cell) => sum + (isSpanCell(cell) ? cell.span : 1), 0);
+        if (total !== columns.length) issues.push({ code: 'table-row-width', path: `${path}/rows/${r}`, message: `${noun} row ${r} has ${total} column${total === 1 ? '' : 's'} of cells (spans counted) but there are ${columns.length} columns` });
       }
       const recommended = current.recommended as number | undefined;
       if (noun === 'comparison' && recommended !== undefined && recommended >= columns.length) {

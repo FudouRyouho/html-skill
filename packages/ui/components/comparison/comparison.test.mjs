@@ -100,6 +100,21 @@ test('it reuses the Table renderer and Table classes: the markup is Table\'s wit
   assert.ok(html.includes('<table class="doc-table wlg-compare">'));
 });
 
+test('a { span, cell } body cell is Table\'s own field: colspan merges options that behave the same for a criterion, and still carries data-pick when it covers the recommended column', () => {
+  const base = fx('three-options');
+  const data = { ...base, rows: [...base.rows.slice(1), [base.rows[0][0], { span: 3, cell: 'Same for every option' }]] };
+  const html = render(data);
+  assert.ok(html.includes('<td colspan="3" data-pick>Same for every option</td>'));
+});
+
+test('dividers, zebra and stickyFirstColumn are Table\'s own fields, forwarded as-is by the ...data spread (no comparison.mts change): data-* attributes compose with the wlg-compare class and data-pick', () => {
+  const data = { ...fx('three-options'), dividers: true, zebra: true, stickyFirstColumn: true };
+  const html = render(data);
+  assert.ok(html.includes('<table class="doc-table wlg-compare" data-dividers data-zebra data-sticky-col>'));
+  assert.match(html, /data-pick/);
+  assert.doesNotMatch(render(fx('three-options')), /data-dividers|data-zebra|data-sticky-col/);
+});
+
 test('caption, headers and cells are escaped, never interpreted as HTML', () => {
   const html = render({ type: 'comparison', caption: 'Cap <x> & "q"', recommended: 1, columns: ['C <0>', 'Opt <1>'], rows: [['<b>crit</b>', '<script>x</script> \'s\''], [[{ code: 'a<b>' }], [{ text: '<i>t</i>' }]]] });
   assert.ok(html.includes('<caption id="table-1-caption">Cap &lt;x&gt; &amp; &quot;q&quot;</caption>'));
@@ -211,7 +226,7 @@ test('comparison.css is only the delta: tint, link/flag colour on the tint and t
 test('schema: comparison type, Table fields, recommended is an integer from 1, no rowHeaders, closed, $id', () => {
   assert.equal(schema.$id, 'https://html-skill.local/schemas/comparison.schema.json');
   assert.deepEqual(schema.properties.type, { const: 'comparison' });
-  assert.deepEqual(Object.keys(schema.properties), ['type', 'caption', 'columns', 'rows', 'recommended']);
+  assert.deepEqual(Object.keys(schema.properties), ['type', 'caption', 'columns', 'rows', 'recommended', 'dividers', 'zebra', 'stickyFirstColumn']);
   assert.deepEqual(schema.required, ['type', 'caption', 'columns', 'rows']);
   assert.equal(schema.additionalProperties, false);
   assert.equal(schema.properties.recommended.type, 'integer');

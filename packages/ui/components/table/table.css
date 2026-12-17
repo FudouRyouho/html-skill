@@ -4,3 +4,9 @@
 .doc-table caption{padding:var(--space-2) 0;font-weight:650;text-align:start}
 .doc-table :is(th,td){min-width:9rem;padding:var(--space-2) var(--space-3);border-bottom:1px solid var(--line);text-align:start;vertical-align:top}
 .doc-table th{font-weight:650}
+.doc-table[data-dividers] thead th,.doc-table[data-dividers] tbody th,.doc-table[data-dividers] tbody td{border-left:1px solid var(--line)}
+.doc-table[data-dividers] thead th:first-child,.doc-table[data-dividers] tbody th:first-child,.doc-table[data-dividers] tbody td:first-child{border-left:0}
+.doc-table[data-zebra] tbody tr:nth-child(even){background:var(--tint)}
+.doc-table[data-sticky-col] thead th:first-child{position:sticky;left:0;background:var(--surface);z-index:1}
+.doc-table[data-sticky-col] tbody tr th:first-child,.doc-table[data-sticky-col] tbody tr td:first-child{position:sticky;left:0;background:var(--paper);z-index:1}
+.doc-table[data-sticky-col][data-zebra] tbody tr:nth-child(even) th:first-child,.doc-table[data-sticky-col][data-zebra] tbody tr:nth-child(even) td:first-child{background:var(--tint)}

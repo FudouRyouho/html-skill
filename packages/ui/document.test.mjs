@@ -39,8 +39,8 @@ test('table checks match legacy and retain nested document paths without mutatio
   const valid = { ...comparison, recommended: 1 };
   const input = freeze(tree({ type: 'note' }, { type: 'section', children: { content: [table, { type: 'paragraph' }, { type: 'tabs', children: { 'a~/b': [comparison, single, valid] } }] } }));
   const expected = [
-    { code: 'table-row-width', path: '/children/content/1/children/content/0/rows/0', message: 'table row 0 has 1 cells but there are 2 columns' },
-    { code: 'table-row-width', path: '/children/content/1/children/content/0/rows/1', message: 'table row 1 has 3 cells but there are 2 columns' },
+    { code: 'table-row-width', path: '/children/content/1/children/content/0/rows/0', message: 'table row 0 has 1 column of cells (spans counted) but there are 2 columns' },
+    { code: 'table-row-width', path: '/children/content/1/children/content/0/rows/1', message: 'table row 1 has 3 columns of cells (spans counted) but there are 2 columns' },
     { code: 'comparison-recommended-range', path: '/children/content/1/children/content/2/children/a~0~1b/0/recommended', message: 'comparison recommended column 2 is outside the 2 columns; use an index from 1 to 1 (column 0 holds the criteria)' },
     { code: 'comparison-recommended-range', path: '/children/content/1/children/content/2/children/a~0~1b/1/recommended', message: 'a comparison needs at least two columns (the criteria and one option) to recommend one' },
   ];
@@ -52,6 +52,19 @@ test('table checks match legacy and retain nested document paths without mutatio
     assert.ok(issue.path.endsWith(legacyIssue.pointer));
   }
   assert.equal(checkSections([], [{ table: valid, file: 'fixture' }]), null);
+});
+
+test('a span-counted row matches columns.length (valid), and a row header cannot span columns, matching legacy', () => {
+  const ok = { type: 'table', caption: 'T', rowHeaders: true, columns: ['A', 'B', 'C'], rows: [['x', { span: 2, cell: 'y' }]] };
+  assert.deepEqual(validateDocumentTables(freeze(tree(ok))), []);
+  assert.equal(checkSections([], [{ table: ok, file: 'fixture' }]), null);
+
+  const headerSpanned = { type: 'table', caption: 'T', rowHeaders: true, columns: ['A', 'B'], rows: [[{ span: 2, cell: 'x' }]] };
+  const issues = validateDocumentTables(freeze(tree(headerSpanned)));
+  assert.deepEqual(issues, [{ code: 'table-row-width', path: '/children/content/0/rows/0/0', message: "table row 0's first cell is the row header and cannot span columns" }]);
+  const legacyIssue = checkSections([], [{ table: headerSpanned, file: 'fixture' }]);
+  assert.equal(legacyIssue.message, issues[0].message);
+  assert.ok(issues[0].path.endsWith(legacyIssue.pointer));
 });
 
 test('comparison reports row width before recommendation when both are invalid', () => {

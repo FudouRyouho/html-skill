@@ -30,6 +30,36 @@ export const fixtures = [
     }
   },
   {
+    name: "extensions",
+    data: {
+      type: "table",
+      caption: "Support by browser family",
+      rowHeaders: true,
+      dividers: true,
+      zebra: true,
+      stickyFirstColumn: true,
+      columns: ["Family", "Keyboard scrolling", "Print"],
+      rows: [
+        ["Chromium", "Yes", "Yes"],
+        ["Gecko", "Yes", "Yes"],
+        ["WebKit", "Yes", "Partial"]
+      ]
+    }
+  },
+  {
+    name: "spanned",
+    data: {
+      type: "table",
+      caption: "Backup schedule by tier",
+      rowHeaders: true,
+      columns: ["Tier", "Weekdays", "Weekend"],
+      rows: [
+        ["Free", "No backup", "No backup"],
+        ["Pro", { span: 2, cell: "Nightly, every day" }]
+      ]
+    }
+  },
+  {
     name: "code-runs",
     data: {
       type: "table",

@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://html-skill.local/schemas/table.schema.json",
   "title": "Table component",
-  "description": "PROVISIONAL. A table with a caption (its accessible name), header cells and body rows. Cell text is a string or an array of closed runs (text, code, link); never HTML. Shape only: at least one column and one row, rectangular rows and link targets are checked as composition. With rowHeaders true the first cell of each body row is a row header (th scope=row).",
+  "description": "PROVISIONAL. A table with a caption (its accessible name), header cells and body rows. Cell text is a string or an array of closed runs (text, code, link); never HTML. Shape only: at least one column and one row, rectangular rows (spans counted) and link targets are checked as composition. With rowHeaders true the first cell of each body row is a row header (th scope=row), never spanned. A body cell may instead be { span, cell } to occupy span columns (colspan); no header grouping (thead) and no rowspan. dividers, zebra and stickyFirstColumn are independent, combinable, opt-in presentational flags (table.css reads them as data-* attributes on the table); a component built on Table (like Comparison) that keeps these same field names forwards them for free, no renderer change needed.",
   "additionalProperties": false,
   "type": "object",
   "required": [
@@ -30,12 +30,12 @@
       }
     },
     "rows": {
-      "description": "Body rows. At least one row, and exactly columns.length cells per row, are checked as composition.",
+      "description": "Body rows. At least one row, and that each row's cells (span counted) sum to exactly columns.length, are checked as composition.",
       "type": "array",
       "items": {
         "type": "array",
         "items": {
-          "description": "Plain text: a string, or an array of closed runs. Never interpreted as HTML.",
+          "description": "A body cell: plain text/runs (one column), or { span, cell } to span several columns. That spans sum to exactly columns.length per row, and never cover the row header, is checked as composition.",
           "oneOf": [
             {
               "pattern": "\\S",
@@ -97,6 +97,88 @@
                   }
                 ]
               }
+            },
+            {
+              "additionalProperties": false,
+              "description": "A body cell spanning several columns. Never the row header: when rowHeaders is true, a row's first cell is always a plain cell, checked as composition.",
+              "type": "object",
+              "required": [
+                "span",
+                "cell"
+              ],
+              "properties": {
+                "span": {
+                  "minimum": 2,
+                  "description": "How many columns this body cell occupies (colspan); the row's other cells make up the rest. At least 2 (a span of 1 is just a plain cell).",
+                  "type": "integer"
+                },
+                "cell": {
+                  "description": "Plain text: a string, or an array of closed runs. Never interpreted as HTML.",
+                  "oneOf": [
+                    {
+                      "pattern": "\\S",
+                      "description": "A string with at least one non-whitespace character; whitespace-only text is empty text.",
+                      "type": "string"
+                    },
+                    {
+                      "minItems": 1,
+                      "type": "array",
+                      "items": {
+                        "oneOf": [
+                          {
+                            "additionalProperties": false,
+                            "type": "object",
+                            "required": [
+                              "text"
+                            ],
+                            "properties": {
+                              "text": {
+                                "pattern": "\\S",
+                                "description": "A string with at least one non-whitespace character; whitespace-only text is empty text.",
+                                "type": "string"
+                              }
+                            }
+                          },
+                          {
+                            "additionalProperties": false,
+                            "type": "object",
+                            "required": [
+                              "code"
+                            ],
+                            "properties": {
+                              "code": {
+                                "pattern": "\\S",
+                                "description": "A string with at least one non-whitespace character; whitespace-only text is empty text.",
+                                "type": "string"
+                              }
+                            }
+                          },
+                          {
+                            "additionalProperties": false,
+                            "type": "object",
+                            "required": [
+                              "link",
+                              "text"
+                            ],
+                            "properties": {
+                              "link": {
+                                "minLength": 1,
+                                "description": "The anchor of a section of the same document (no '#').",
+                                "type": "string"
+                              },
+                              "text": {
+                                "pattern": "\\S",
+                                "description": "A string with at least one non-whitespace character; whitespace-only text is empty text.",
+                                "type": "string"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
             }
           ]
         }
@@ -104,6 +186,18 @@
     },
     "rowHeaders": {
       "description": "Optional, default false. When true the first cell of each body row renders as a row header (th scope=row) instead of td.",
+      "type": "boolean"
+    },
+    "dividers": {
+      "description": "Optional, default false. A 1px rule between columns (table.css), in addition to the row rule under every cell.",
+      "type": "boolean"
+    },
+    "zebra": {
+      "description": "Optional, default false. Even body rows take a flat tinted fill (table.css); never the only way a row is told apart.",
+      "type": "boolean"
+    },
+    "stickyFirstColumn": {
+      "description": "Optional, default false. The first cell of every row stays in view while the rest of the table scrolls horizontally (table.css).",
       "type": "boolean"
     }
   }
