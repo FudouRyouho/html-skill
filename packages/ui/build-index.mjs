@@ -28,7 +28,7 @@ export function renderIndex(registry) {
     "export { renderTree } from './render-tree.mts';",
     "export type { TreeRenderers } from './render-tree.mts';",
     "export { assignAnchors, validateDocumentHeadings, validateDocumentTables, validateDocumentLinks, validateDocument } from './document.mts';",
-    "export { resolveTheme, resolveThemeWithVariants, paletteOptions } from './themes/resolve.mjs';",
+    "export { resolveTheme, resolveThemeWithVariants, paletteOptions, themeRoles, THEME_IDS } from './themes/resolve.mjs';",
     '',
   ];
   for (const name of registry.names) {

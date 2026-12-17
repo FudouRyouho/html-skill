@@ -12,7 +12,7 @@ export type { Catalog, Node, TreeIssue } from './tree.mts';
 export { renderTree } from './render-tree.mts';
 export type { TreeRenderers } from './render-tree.mts';
 export { assignAnchors, validateDocumentHeadings, validateDocumentTables, validateDocumentLinks, validateDocument } from './document.mts';
-export { resolveTheme, resolveThemeWithVariants, paletteOptions } from './themes/resolve.mjs';
+export { resolveTheme, resolveThemeWithVariants, paletteOptions, themeRoles, THEME_IDS } from './themes/resolve.mjs';
 
 export * as code from './components/code/code.mts';
 export * as codeContract from './components/code/code.contract.mts';

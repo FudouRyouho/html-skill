@@ -28,7 +28,7 @@ after(cleanup);
 test('dist contains only the registry-derived modules, declarations and byte-identical assets plus the theme resolver', () => {
   const { include } = JSON.parse(read(join(ui, 'tsconfig.build.json')));
   const modules = new Set(include.filter((path) => /^[^/*?]+\.mts$/.test(path)).map((path) => path.replace(/\.mts$/, '.mjs')));
-  const assets = new Set(['core.css', 'dialog.js', 'init.js', 'themes/resolve.mjs', 'themes/catalog.mjs']);
+  const assets = new Set(['core.css', 'dialog.js', 'init.js', 'themes/resolve.mjs', 'themes/resolve.d.mts', 'themes/catalog.mjs']);
   for (const m of registry.components.values()) {
     const base = `components/${m.name}/`;
     const names = [`./${m.name}.manifest.mts`, m.renderer, m.contract?.module, m.fixtures?.module];

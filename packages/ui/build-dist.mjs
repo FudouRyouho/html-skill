@@ -58,6 +58,7 @@ function finalize(stage, registry) {
   writeFileSync(join(stage, 'base.css'), resolveTheme(readFileSync(local('core.css'), 'utf8')));
   mkdirSync(join(stage, 'themes'), { recursive: true });
   copyFileSync(local('themes/resolve.mjs'), join(stage, 'themes/resolve.mjs'));
+  copyFileSync(local('themes/resolve.d.mts'), join(stage, 'themes/resolve.d.mts'));
   copyFileSync(local('themes/catalog.mjs'), join(stage, 'themes/catalog.mjs'));
   for (const { dir, ...manifest } of registry.components.values()) {
     const component = join(stage, 'components', manifest.name);
