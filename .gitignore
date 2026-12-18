@@ -11,3 +11,5 @@ tools/
 node_modules/
 dist/
 
+
+/.unison-paths
