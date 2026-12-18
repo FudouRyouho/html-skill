@@ -6,7 +6,7 @@ odd/
 pending/
 
 docs/
-schemas/
+/schemas/
 tools/
 node_modules/
 dist/

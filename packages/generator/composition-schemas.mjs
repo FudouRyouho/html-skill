@@ -56,5 +56,39 @@ export function compositionSchemas(registry, catalog = catalogOf(registry)) {
       block: { oneOf: [...(accepted('section', 'paragraph') ? [paragraph] : []), ...(accepted('section', 'list') ? [listBlock] : []), reference] },
     },
   };
-  return { page, section };
+  const plainLine = '^[^\\u0000-\\u001f\\u007f\\u2028\\u2029]*[^\\s\\u0000-\\u001f\\u007f\\u2028\\u2029][^\\u0000-\\u001f\\u007f\\u2028\\u2029]*$';
+  const modalRef = {
+    '$schema': 'http://json-schema.org/draft-07/schema#', '$id': 'https://html-skill.local/schemas/modal-ref.schema.json', title: 'Modal reference file',
+    description: 'A native dialog opened by a button, with one named body slot that references a local Form definition. Plain text only; see docs/modal-form.md.',
+    additionalProperties: false, type: 'object', required: ['type', 'title', 'triggerLabel', 'body'],
+    properties: {
+      type: { const: 'modal' },
+      title: { minLength: 1, maxLength: 200, pattern: plainLine, description: "Plain text, single line; the dialog's accessible name and heading.", type: 'string' },
+      triggerLabel: { minLength: 1, maxLength: 200, pattern: plainLine, description: "Plain text, single line; the opener button's label.", type: 'string' },
+      body: { description: "The single content slot: one reference, relative to the manifest's directory, to a Form definition.", additionalProperties: false, type: 'object', required: ['ref'], properties: { ref: { minLength: 1, type: 'string' } } },
+    },
+  };
+  const tabsRef = {
+    '$schema': 'http://json-schema.org/draft-07/schema#', '$id': 'https://html-skill.local/schemas/tabs-ref.schema.json', title: 'Tabs reference file',
+    description: 'Two to four labelled panels; each panel holds an ordered, non-empty list of references to local components (note, code, diagram, table or comparison). Plain text labels only; see docs/generation.md.',
+    additionalProperties: false, type: 'object', required: ['type', 'label', 'panels'],
+    properties: {
+      type: { const: 'tabs' },
+      label: { description: 'Plain text, single line; the accessible name of the tab list.', type: 'string', minLength: 1, maxLength: 200, pattern: plainLine },
+      panels: {
+        description: 'Two to four panels, in tab order. The first is initially selected.', type: 'array', minItems: 2, maxItems: 4,
+        items: {
+          additionalProperties: false, type: 'object', required: ['label', 'content'],
+          properties: {
+            label: { description: "Plain text, single line; the tab's visible label.", type: 'string', minLength: 1, maxLength: 200, pattern: plainLine },
+            content: {
+              description: "Ordered references, relative to the manifest's directory, to the components shown in this panel.", type: 'array', minItems: 1,
+              items: { additionalProperties: false, type: 'object', required: ['ref'], properties: { ref: { type: 'string', minLength: 1 } } },
+            },
+          },
+        },
+      },
+    },
+  };
+  return { page, section, 'modal-ref': modalRef, 'tabs-ref': tabsRef };
 }
