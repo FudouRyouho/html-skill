@@ -8,7 +8,8 @@
   },
   "scripts": {
     "test": "node --test \"test/**/*.test.mjs\"",
-    "build:validators": "node build-validators.mjs ."
+    "build:validators": "node build-validators.mjs .",
+    "check:validators": "node build-validators.mjs . --check"
   },
   "devDependencies": {
     "ajv": "8.17.1"

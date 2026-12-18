@@ -55,8 +55,8 @@ test('the registry reports all invalid component folders and references in one e
 });
 
 test('page blocks are the types accepted for composition references', () => {
-  const page = JSON.parse(read('../../schemas/page.schema.json'));
-  const section = JSON.parse(read('../../schemas/section.schema.json'));
+  const page = JSON.parse(read('../generator/schemas/page.schema.json'));
+  const section = JSON.parse(read('../generator/schemas/section.schema.json'));
   assert.deepEqual(page.properties.components.items, { type: 'string', minLength: 1 });
   const blockRef = section.properties.content.items.$ref;
   const block = blockRef.slice(2).split('/').reduce((schema, key) => schema[key], section);

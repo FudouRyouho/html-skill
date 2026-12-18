@@ -1,0 +1,165 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://html-skill.local/schemas/section.schema.json",
+  "title": "Section component",
+  "description": "PROVISIONAL. A flat, titled section of a document: a heading (level 2-4) and an ordered, non-empty content array of small typed blocks (paragraph, list) or a local reference to a code, comparison, diagram, modal, note, table or tabs. Plain text only, never HTML. Sections do not nest and have no size cap on purpose (open questions, see docs/generation.md). Shape only: heading order, reference targets and link targets are checked as composition.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "type",
+    "title",
+    "level",
+    "content"
+  ],
+  "properties": {
+    "type": {
+      "const": "section"
+    },
+    "title": {
+      "description": "Plain text, single line; the heading text. Its anchor is derived by the slug rule.",
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[^\\u0000-\\u001f\\u007f\\u2028\\u2029]*[^\\s\\u0000-\\u001f\\u007f\\u2028\\u2029][^\\u0000-\\u001f\\u007f\\u2028\\u2029]*$"
+    },
+    "level": {
+      "description": "Heading level 2 to 4 (the page title is level 1).",
+      "type": "integer",
+      "minimum": 2,
+      "maximum": 4
+    },
+    "content": {
+      "description": "Ordered blocks, at least one, no maximum.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/definitions/block"
+      }
+    }
+  },
+  "definitions": {
+    "plain": {
+      "description": "A string with at least one non-whitespace character; whitespace-only text is empty text.",
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "text": {
+      "description": "Plain text: a string, or an array of closed runs. Never interpreted as HTML.",
+      "oneOf": [
+        {
+          "$ref": "#/definitions/plain"
+        },
+        {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/definitions/run"
+          }
+        }
+      ]
+    },
+    "run": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "text"
+          ],
+          "properties": {
+            "text": {
+              "$ref": "#/definitions/plain"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "code"
+          ],
+          "properties": {
+            "code": {
+              "$ref": "#/definitions/plain"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "link",
+            "text"
+          ],
+          "properties": {
+            "link": {
+              "description": "The anchor of a section of the same document (no '#').",
+              "type": "string",
+              "minLength": 1
+            },
+            "text": {
+              "$ref": "#/definitions/plain"
+            }
+          }
+        }
+      ]
+    },
+    "block": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "text"
+          ],
+          "properties": {
+            "type": {
+              "const": "paragraph"
+            },
+            "text": {
+              "$ref": "#/definitions/text"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "ordered",
+            "items"
+          ],
+          "properties": {
+            "type": {
+              "const": "list"
+            },
+            "ordered": {
+              "type": "boolean"
+            },
+            "items": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/definitions/text"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "ref"
+          ],
+          "properties": {
+            "ref": {
+              "description": "Local path, relative to the manifest's directory, to a code, comparison, diagram, modal, note, table or tabs.",
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      ]
+    }
+  }
+}

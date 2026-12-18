@@ -3,7 +3,7 @@
 // Trust boundary: the build reads ONLY the files named in CANONICAL_DESIGN_ASSETS, from ONE directory
 // (UI_ASSET_DIR). Everything else under design/ (boards, templates, experiments, artboards, preview chrome,
 // selectors, comparison pages, tests, generators) is a visual experiment and is never a build input.
-// This module is the only place in tools/ that knows where the design assets live.
+// This module is the only place in packages/generator that knows where the design assets live.
 //
 //   core.css        the one shared sheet of the UI library (UI_ASSET_DIR = packages/ui): palette + glass-finish tokens (Graphite Mono / Tinted Separation are the defaults), then the
 //                   `wlg-` base rules (page, label, glass, button, input, form; the former design/components.css, merged into core.css, K3 / L31)
