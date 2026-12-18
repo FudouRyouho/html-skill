@@ -168,7 +168,7 @@ test('isolated generator resolves the default theme from the built UI', () => {
   writeFileSync(join(layout, artifacts, 'page.json'), JSON.stringify({
     title: 'Isolated theme test', components: ['notes/caveat.json'],
   }));
-  run([noStrip, '--import', './reject-generator-deps.mjs', 'tools/generate.mjs', `${artifacts}/page.json`, 'output.html'], layout);
+  run([noStrip, '--import', './reject-generator-deps.mjs', 'packages/generator/cli.mjs', `${artifacts}/page.json`, 'output.html'], layout);
   const html = read(join(layout, 'output.html'));
   assert.match(html, /<title>Isolated theme test<\/title>/);
   assert.match(html, /Isolated note content\./);
@@ -186,7 +186,7 @@ test('isolated generator emits only the selected theme from the built UI without
   writeFileSync(join(layout, artifacts, 'page.json'), JSON.stringify({
     title: 'Isolated selected theme test', components: ['notes/caveat.json'], theme: 'violet-haven',
   }));
-  run([noStrip, '--import', './reject-generator-deps.mjs', 'tools/generate.mjs', `${artifacts}/page.json`, 'output.html'], layout);
+  run([noStrip, '--import', './reject-generator-deps.mjs', 'packages/generator/cli.mjs', `${artifacts}/page.json`, 'output.html'], layout);
   const html = read(join(layout, 'output.html'));
   assert.match(html, /<title>Isolated selected theme test<\/title>/);
   assert.match(html, /Isolated note content\./);
@@ -209,7 +209,7 @@ test('isolated built UI renders a section and Picker with no design tree or Type
   writeFileSync(join(layout, 'section.json'), JSON.stringify({
     type: 'section', level: 2, title: 'Built UI section', content: [{ type: 'paragraph', text: 'Built UI content.' }],
   }));
-  run([noStrip, '--import', './reject-generator-deps.mjs', 'tools/generate.mjs', 'page.json', 'output.html'], layout);
+  run([noStrip, '--import', './reject-generator-deps.mjs', 'packages/generator/cli.mjs', 'page.json', 'output.html'], layout);
   const html = read(join(layout, 'output.html'));
   assert.match(html, /id="theme-dialog"/);
   assert.match(html, /Built UI section/);

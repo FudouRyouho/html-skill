@@ -4,9 +4,13 @@
   "private": true,
   "description": "Page generator CLI core: turns a JSON manifest into a standalone HTML page using the UI library. Development tools only; the generator has no run-time dependencies.",
   "scripts": {
+    "test": "node --test \"test/**/*.test.mjs\"",
     "build:validators": "node build-validators.mjs ."
   },
   "devDependencies": {
     "ajv": "8.17.1"
+  },
+  "bin": {
+    "html-skill-generate": "cli.mjs"
   }
 }
