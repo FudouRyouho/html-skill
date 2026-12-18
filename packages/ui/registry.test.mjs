@@ -64,7 +64,7 @@ test('page blocks are the types accepted for composition references', () => {
   const described = reference.properties.ref.description.match(/to a (.+)\.$/)[1].split(/, | or /);
   // Composition schemas only validate reference shape; the section description omits the newer
   // Comparison type. Since the pipeline derives its validator dispatch from the registry (generator step 1), the registry's
-  // page blocks ARE the accepted set: tools/pipeline-registry.test.mjs proves acceptance through the CLI, and this test pins that
+  // page blocks ARE the accepted set: packages/generator/test/pipeline-registry.test.mjs proves acceptance through the CLI, and this test pins that
   // the pipeline no longer keeps a second list and that every documented reference type is a registered block.
   const blocks = loadRegistry().pageBlocks();
   const pipeline = read('../generator/pipeline.mjs');

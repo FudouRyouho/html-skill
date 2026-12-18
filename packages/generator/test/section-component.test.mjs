@@ -1,6 +1,6 @@
 // Public-command tests for the `section` component (inline paragraph/list blocks, closed text runs, refs to note/code/diagram/modal/table) and for the referenced `table` component's composition.
 // Run: node --test packages/generator/test/section-component.test.mjs
-// Published example checks run separately in tools/section-results.test.mjs. Scratch lives in the OS temp directory.
+// Published example checks run separately in examples/test/section-results.test.mjs. Scratch lives in the OS temp directory.
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";

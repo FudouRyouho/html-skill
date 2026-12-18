@@ -7,7 +7,7 @@
     "html-skill-generate": "cli.mjs"
   },
   "scripts": {
-    "test": "node --test \"test/**/*.test.mjs\"",
+    "test": "node --test --test-concurrency=1 \"test/**/*.test.mjs\"",
     "build:validators": "node build-validators.mjs .",
     "check:validators": "node build-validators.mjs . --check"
   },

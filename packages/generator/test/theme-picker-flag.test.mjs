@@ -1,5 +1,5 @@
 // Product contracts for the opt-in manifest flag `themePicker`. Run: node --test packages/generator/test/theme-picker-flag.test.mjs
-// Published-example checks: tools/theme-picker-results.test.mjs. Browser checks: tools/theme-picker-flag.browser.test.mjs.
+// Published-example checks: examples/test/theme-picker-results.test.mjs. Browser checks: packages/generator/test/theme-picker-flag.browser.test.mjs.
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";

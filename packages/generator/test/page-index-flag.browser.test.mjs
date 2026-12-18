@@ -64,7 +64,7 @@ for (const [label, getFile] of [["index", () => indexed], ["index + themePicker"
       assert.deepEqual(m.links, [["Alpha", "#alpha"], ["Alpha detail", "#alpha-detail"], ["Beta", "#beta"], ["Gamma", "#gamma"], ["Gamma detail", "#gamma-detail"]]);
       assert.equal(m.picker, label.includes("themePicker"));
       // With an index the page container is wider than the 46rem breakpoint of page-index.css on desktop (S7): side-by-side form (no summary, always open);
-      // on a phone the stacked collapsible form. Real-pointer side-by-side geometry is covered by tools/layout-fixes.browser.test.mjs.
+      // on a phone the stacked collapsible form. Real-pointer side-by-side geometry is covered by packages/generator/test/layout-fixes.browser.test.mjs.
       const wide = w >= 1024;
       if (wide) {
         assert.equal(m.sumShown, false, "side-by-side form: the summary is hidden");

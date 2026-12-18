@@ -255,7 +255,7 @@ test("S1: components carry canonical classes (opaque note/code, muted label, gla
   const body = stripStyle(html);
   assert.match(body, /<aside class="note wlg-note" data-kind="note"><p class="note-label wlg-label"><svg class="note-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">[^]*?<\/svg><span>Heads up<\/span><\/p>/);
   assert.equal(count(body, 'class="wlg-code"'), 2);
-  // Intentional change (code block contract): canonical classes and hooks only, human label, per-placement ids, accessible names (details: tools/code-block-contract.test.mjs).
+  // Intentional change (code block contract): canonical classes and hooks only, human label, per-placement ids, accessible names (details: packages/generator/test/code-block-contract.test.mjs).
   assert.match(body, /<span class="wlg-label">Plain text<\/span><button type="button" class="wlg-button wlg-code__copy" data-wlg-copy="#wlg-code-2" aria-label="Copy Plain text">Copy<\/button>/);
   assert.match(body, /<dialog class="modal-dialog wlg-glass wlg-modal" id="modal-4-dialog"/);
   assert.match(body, /<button type="button" class="wlg-button" data-wlg-modal-open="modal-4-dialog" aria-haspopup="dialog">Open first<\/button>/, "canonical trigger attribute; hidden without JS by the canonical rule, not by [hidden]");
