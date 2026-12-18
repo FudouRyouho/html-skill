@@ -1,9 +1,10 @@
 // Generation-time Mermaid rendering. Loaded lazily, only when a page contains a Diagram.
 //
-// Trust contract (see docs/structure.md): the tool is executed as code, so only point it at installs you trust.
-//   WLG_MERMAID_DIR      directory containing node_modules/@mermaid-js/mermaid-cli (exactly 12.2.0) and
-//                        node_modules/mermaid (exactly 12.4.1), e.g. installed with --ignore-scripts into an OS temp dir
-//   WLG_MERMAID_BROWSER  absolute path to a Chromium-family executable (Chrome/Edge/Chromium) used by the CLI
+// Trust contract (see docs/structure.md): the tool is executed as code. @mermaid-js/mermaid-cli (exactly 12.2.0), mermaid (exactly 12.4.1) and puppeteer are direct, exact-pinned
+// dependencies of this package (package.json + lockfile, install scripts off) and are loaded from the generator's own node_modules; their versions are still verified at run time.
+//   WLG_MERMAID_DIR      OPTIONAL override: a directory containing node_modules/@mermaid-js/mermaid-cli and node_modules/mermaid at those exact versions
+//                        (sandboxed layouts, tests); only point it at installs you trust
+//   WLG_MERMAID_BROWSER  OPTIONAL override: absolute path to a Chromium-family executable. Without it the system browser is found among fixed absolute install locations (browser.mjs)
 // Nothing is downloaded, nothing is installed, and no PATH lookup happens. The CLI runs as a child process with an
 // argument array (no shell), a fixed static configuration, a scratch directory under the OS temp directory,
 // a time limit and an output size limit. The scratch directory is always removed.
@@ -11,12 +12,15 @@ import { spawn } from "node:child_process";
 import { mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { isAbsolute, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { findSystemBrowser } from "./browser.mjs";
 import { THEME_VARIABLES } from "./svg-inline.mjs";
 
 export const PINNED_CLI = "12.2.0";
 export const PINNED_MERMAID = "12.4.1";
 export const ENV_DIR = "WLG_MERMAID_DIR";
 export const ENV_BROWSER = "WLG_MERMAID_BROWSER";
+const OWN_DIR = fileURLToPath(new URL(".", import.meta.url));
 export const TIMEOUT_MS = 60_000;
 export const MAX_SVG_BYTES = 2 * 1024 * 1024;
 const MAX_STDERR = 4000;
@@ -47,31 +51,39 @@ async function pkgVersion(dir) {
   }
 }
 
-/** Verifies the configured installs. @returns {Promise<{cli:string, browser:string}>} */
-export async function locateTools(env = process.env) {
-  const hint = `set ${ENV_DIR} to a trusted directory containing node_modules/@mermaid-js/mermaid-cli@${PINNED_CLI} and node_modules/mermaid@${PINNED_MERMAID}, and ${ENV_BROWSER} to a Chrome/Edge/Chromium executable`;
-  const dir = env[ENV_DIR];
-  if (!dir) throw new DiagramToolError(`Mermaid CLI ${PINNED_CLI} is required to render a diagram but ${ENV_DIR} is not set; ${hint}`);
-  const browser = env[ENV_BROWSER];
-  if (!browser) throw new DiagramToolError(`a browser is required to render a diagram but ${ENV_BROWSER} is not set; ${hint}`);
-  if (!isAbsolute(browser)) throw new DiagramToolError(`${ENV_BROWSER} must be an absolute path (got ${JSON.stringify(browser)}); ${hint}`);
-  let st;
-  try {
-    st = await stat(browser);
-  } catch (e) {
-    throw new DiagramToolError(`browser in ${ENV_BROWSER}=${browser} is not usable (${e.code ?? e.message}); ${hint}`);
+/** Verifies the installs and finds a browser. @returns {Promise<{cli:string, browser:string, versions:{cli:string, mermaid:string}}>} */
+export async function locateTools(env = process.env, { findBrowser = findSystemBrowser } = {}) {
+  const override = env[ENV_DIR];
+  const dir = override || OWN_DIR;
+  const where = override ? `${ENV_DIR}=${dir}` : `the generator's own install (${dir})`;
+  const hint = override
+    ? `set ${ENV_DIR} to a trusted directory containing node_modules/@mermaid-js/mermaid-cli@${PINNED_CLI} and node_modules/mermaid@${PINNED_MERMAID}, or unset it to use the generator's own install`
+    : `run "npm install" in ${dir} (@mermaid-js/mermaid-cli@${PINNED_CLI}, mermaid@${PINNED_MERMAID} and puppeteer are dependencies of the generator)`;
+  let browser = env[ENV_BROWSER];
+  if (browser) {
+    if (!isAbsolute(browser)) throw new DiagramToolError(`${ENV_BROWSER} must be an absolute path (got ${JSON.stringify(browser)}); set it to a Chrome/Edge/Chromium executable or unset it to use the system browser`);
+    let st;
+    try {
+      st = await stat(browser);
+    } catch (e) {
+      throw new DiagramToolError(`browser in ${ENV_BROWSER}=${browser} is not usable (${e.code ?? e.message}); set it to a Chrome/Edge/Chromium executable or unset it to use the system browser`);
+    }
+    if (!st.isFile()) throw new DiagramToolError(`${ENV_BROWSER}=${browser} is not a file; set it to a Chrome/Edge/Chromium executable or unset it to use the system browser`);
+  } else {
+    const found = await findBrowser({ env });
+    if (!found.browser) throw new DiagramToolError(`a Chrome/Edge/Chromium browser is required to render a diagram and none was found in the usual install locations (tried: ${found.tried.join(", ")}); install one or set ${ENV_BROWSER} to its absolute path`);
+    browser = found.browser;
   }
-  if (!st.isFile()) throw new DiagramToolError(`${ENV_BROWSER}=${browser} is not a file; ${hint}`);
   const modules = join(resolve(dir), "node_modules");
   const cliDir = join(modules, "@mermaid-js", "mermaid-cli");
   const cliVersion = await pkgVersion(cliDir);
-  if (typeof cliVersion === "object") throw new DiagramToolError(`cannot read Mermaid CLI in ${ENV_DIR}=${dir} (${cliVersion.error}); ${hint}`);
-  if (cliVersion !== PINNED_CLI) throw new DiagramToolError(`Mermaid CLI ${cliVersion} found in ${ENV_DIR}=${dir}, but exactly ${PINNED_CLI} is required; ${hint}`);
+  if (typeof cliVersion === "object") throw new DiagramToolError(`cannot read Mermaid CLI in ${where} (${cliVersion.error}); ${hint}`);
+  if (cliVersion !== PINNED_CLI) throw new DiagramToolError(`Mermaid CLI ${cliVersion} found in ${where}, but exactly ${PINNED_CLI} is required; ${hint}`);
   const mermaidVersion = await pkgVersion(join(modules, "mermaid"));
-  if (typeof mermaidVersion === "object") throw new DiagramToolError(`cannot read Mermaid in ${ENV_DIR}=${dir} (${mermaidVersion.error}); ${hint}`);
-  if (mermaidVersion !== PINNED_MERMAID) throw new DiagramToolError(`Mermaid ${mermaidVersion} found in ${ENV_DIR}=${dir}, but exactly ${PINNED_MERMAID} is required; ${hint}`);
+  if (typeof mermaidVersion === "object") throw new DiagramToolError(`cannot read Mermaid in ${where} (${mermaidVersion.error}); ${hint}`);
+  if (mermaidVersion !== PINNED_MERMAID) throw new DiagramToolError(`Mermaid ${mermaidVersion} found in ${where}, but exactly ${PINNED_MERMAID} is required; ${hint}`);
   const nested = await pkgVersion(join(cliDir, "node_modules", "mermaid"));
-  if (typeof nested !== "object") throw new DiagramToolError(`a nested Mermaid ${nested} inside the CLI would shadow the pinned Mermaid in ${ENV_DIR}=${dir}; ${hint}`);
+  if (typeof nested !== "object") throw new DiagramToolError(`a nested Mermaid ${nested} inside the CLI would shadow the pinned Mermaid in ${where}; ${hint}`);
   return { cli: join(cliDir, "src", "cli.js"), browser, versions: { cli: cliVersion, mermaid: mermaidVersion } };
 }
 
