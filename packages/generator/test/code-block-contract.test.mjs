@@ -10,6 +10,7 @@ import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { CANONICAL_DESIGN_ASSETS, OPTIONAL_COPY_ASSETS, OPTIONAL_DIALOG_ASSETS, UI_ASSET_DIR, DesignAssetError, loadCopyAssets } from "../design-assets.mjs";
+import { HIGHLIGHT_DIR } from "./support/engines.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const script = join(here, "..", "cli.mjs");
@@ -21,9 +22,9 @@ let base;
 before(() => { base = mkdtempSync(join(tmpdir(), "gen-code-block-")); });
 after(() => { rmSync(base, { recursive: true, force: true }); });
 
-const ENGINE = process.env.WLG_HIGHLIGHT_JS_DIR;
+const ENGINE = HIGHLIGHT_DIR;
 const hasEngine = (() => { try { return JSON.parse(readFileSync(join(ENGINE, "node_modules", "highlight.js", "package.json"), "utf8")).version === "11.12.0"; } catch { return false; } })();
-const needEngine = hasEngine ? {} : { skip: "WLG_HIGHLIGHT_JS_DIR does not point to a highlight.js@11.12.0 install" };
+const needEngine = hasEngine ? {} : { skip: "highlight.js@11.12.0 is not installed (the generator's own install, or WLG_HIGHLIGHT_JS_DIR)" };
 
 let n = 0;
 function build(files, components) {

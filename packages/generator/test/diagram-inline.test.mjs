@@ -12,17 +12,18 @@ import { MERMAID_CONFIG, locateTools, renderMermaid } from "../mermaid.mjs";
 import { THEMES, roleOf, ratio, rgbOf } from "./support/palette.mjs";
 
 import { themeRoles } from "../../ui/themes/resolve.mjs";
+import { MERMAID_DIR, MERMAID_BROWSER } from "./support/engines.mjs";
 
 const FB = paletteFallbacks(themeRoles());
-const ENGINE = process.env.WLG_MERMAID_DIR;
-const BROWSER = process.env.WLG_MERMAID_BROWSER;
+const ENGINE = MERMAID_DIR;
+const BROWSER = MERMAID_BROWSER;
 const hasEngine = (() => {
   try {
     const v = (p) => JSON.parse(readFileSync(join(ENGINE, "node_modules", p, "package.json"), "utf8")).version;
     return v("@mermaid-js/mermaid-cli") === "12.2.0" && v("mermaid") === "12.4.1" && existsSync(BROWSER);
   } catch { return false; }
 })();
-const needEngine = hasEngine ? {} : { skip: "WLG_MERMAID_DIR/WLG_MERMAID_BROWSER do not point to the pinned Mermaid CLI 12.2.0 + Mermaid 12.4.1 and a browser" };
+const needEngine = hasEngine ? {} : { skip: "the pinned Mermaid CLI 12.2.0 + Mermaid 12.4.1 and a system browser are not available (own install and system browser, or WLG_MERMAID_DIR/WLG_MERMAID_BROWSER)" };
 
 // ---------------------------------------------------------------- source checks (D2, D1 directives)
 test("source: the four allowed types are accepted (graph/flowchart, sequenceDiagram, classDiagram, stateDiagram/-v2), after blank and comment lines", () => {

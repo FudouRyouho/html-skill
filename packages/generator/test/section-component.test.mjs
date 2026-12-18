@@ -8,6 +8,7 @@ import { existsSync, readFileSync, mkdtempSync, mkdirSync, writeFileSync, readdi
 import { tmpdir } from "node:os";
 import { join, dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { HIGHLIGHT_DIR, MERMAID_DIR, MERMAID_BROWSER } from "./support/engines.mjs";
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
 const script = join(repo, "packages", "generator", "cli.mjs");
@@ -333,7 +334,7 @@ test("rendering: semantic markup for every block and run; plain text is escaped"
   assert.ok(!/@import|url\s*\(|https?:\/\//i.test(html.replace(/\/\*[^]*?\*\//g, "")), "offline");
 });
 const engineEnv = (() => {
-  const e = { WLG_HIGHLIGHT_JS_DIR: process.env.WLG_HIGHLIGHT_JS_DIR, WLG_MERMAID_DIR: process.env.WLG_MERMAID_DIR, WLG_MERMAID_BROWSER: process.env.WLG_MERMAID_BROWSER };
+  const e = { WLG_HIGHLIGHT_JS_DIR: HIGHLIGHT_DIR, WLG_MERMAID_DIR: MERMAID_DIR, WLG_MERMAID_BROWSER: MERMAID_BROWSER };
   try {
     const v = (dir, p) => JSON.parse(readFileSync(join(dir, "node_modules", p, "package.json"), "utf8")).version;
     const good = v(e.WLG_HIGHLIGHT_JS_DIR, "highlight.js") === "11.12.0" && v(e.WLG_MERMAID_DIR, "@mermaid-js/mermaid-cli") === "12.2.0" && v(e.WLG_MERMAID_DIR, "mermaid") === "12.4.1" && existsSync(e.WLG_MERMAID_BROWSER);

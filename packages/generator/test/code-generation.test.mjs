@@ -10,13 +10,14 @@ import { tmpdir } from "node:os";
 import { join, dirname, resolve } from "node:path";
 import { launchBrowser } from "./support/browser-harness.mjs";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { HIGHLIGHT_DIR } from "./support/engines.mjs";
 
 const script = resolve(dirname(fileURLToPath(import.meta.url)), "..", "cli.mjs");
-const ENGINE = process.env.WLG_HIGHLIGHT_JS_DIR;
+const ENGINE = HIGHLIGHT_DIR;
 const hasEngine = (() => {
   try { return JSON.parse(readFileSync(join(ENGINE, "node_modules", "highlight.js", "package.json"), "utf8")).version === "11.12.0"; } catch { return false; }
 })();
-const needEngine = hasEngine ? {} : { skip: "WLG_HIGHLIGHT_JS_DIR does not point to a highlight.js@11.12.0 install" };
+const needEngine = hasEngine ? {} : { skip: "highlight.js@11.12.0 is not installed (the generator's own install, or WLG_HIGHLIGHT_JS_DIR)" };
 
 let base;
 before(() => { base = mkdtempSync(join(tmpdir(), "gen-code-test-")); });

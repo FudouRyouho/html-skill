@@ -7,6 +7,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, readdirSync, rmSyn
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { HIGHLIGHT_DIR, MERMAID_DIR, MERMAID_BROWSER } from "./support/engines.mjs";
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
 const script = join(repo, "packages", "generator", "cli.mjs");
@@ -15,7 +16,7 @@ before(() => { base = mkdtempSync(join(tmpdir(), "tabs-edge-test-")); });
 after(() => { rmSync(base, { recursive: true, force: true }); });
 
 const engineEnv = (() => {
-  const e = { WLG_HIGHLIGHT_JS_DIR: process.env.WLG_HIGHLIGHT_JS_DIR, WLG_MERMAID_DIR: process.env.WLG_MERMAID_DIR, WLG_MERMAID_BROWSER: process.env.WLG_MERMAID_BROWSER };
+  const e = { WLG_HIGHLIGHT_JS_DIR: HIGHLIGHT_DIR, WLG_MERMAID_DIR: MERMAID_DIR, WLG_MERMAID_BROWSER: MERMAID_BROWSER };
   try {
     const v = (dir, p) => JSON.parse(readFileSync(join(dir, "node_modules", p, "package.json"), "utf8")).version;
     const ok = v(e.WLG_HIGHLIGHT_JS_DIR, "highlight.js") === "11.12.0" && v(e.WLG_MERMAID_DIR, "@mermaid-js/mermaid-cli") === "12.2.0"

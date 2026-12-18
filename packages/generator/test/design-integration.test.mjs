@@ -12,6 +12,7 @@ import { launchBrowser } from "./support/browser-harness.mjs";
 import { UI_SCRIPT_FILES, OPTIONAL_COPY_ASSETS, loadCopyAssets } from "../design-assets.mjs";
 import { loadRegistry } from "../../ui/registry.mts";
 import { CANONICAL_DESIGN_ASSETS, OPTIONAL_DIALOG_ASSETS, DESIGN_ASSET_DIR, UI_ASSET_DIR, DesignAssetError, loadComponentCss, loadDesignAssets, loadDialogAssets, loadModalScript, loadComponentScript } from "../design-assets.mjs";
+import { HIGHLIGHT_DIR, MERMAID_DIR, MERMAID_BROWSER } from "./support/engines.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, "..", "..", "..");
@@ -24,10 +25,10 @@ let base;
 before(() => { base = mkdtempSync(join(tmpdir(), "gen-design-test-")); });
 after(() => { rmSync(base, { recursive: true, force: true }); });
 
-const ENGINE = process.env.WLG_HIGHLIGHT_JS_DIR;
+const ENGINE = HIGHLIGHT_DIR;
 const hasEngine = (() => { try { return JSON.parse(readFileSync(join(ENGINE, "node_modules", "highlight.js", "package.json"), "utf8")).version === "11.12.0"; } catch { return false; } })();
-const needEngine = hasEngine ? {} : { skip: "WLG_HIGHLIGHT_JS_DIR does not point to a highlight.js@11.12.0 install" };
-const hasMermaid = hasEngine && !!process.env.WLG_MERMAID_DIR && !!process.env.WLG_MERMAID_BROWSER && existsSync(process.env.WLG_MERMAID_BROWSER);
+const needEngine = hasEngine ? {} : { skip: "highlight.js@11.12.0 is not installed (the generator's own install, or WLG_HIGHLIGHT_JS_DIR)" };
+const hasMermaid = hasEngine && !!MERMAID_DIR && !!MERMAID_BROWSER && existsSync(MERMAID_BROWSER);
 const browserPath = [process.env.CHROME_PATH,
   "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe", "C:/Program Files/Microsoft/Edge/Application/msedge.exe",
   "C:/Program Files/Google/Chrome/Application/chrome.exe", "/usr/bin/google-chrome", "/usr/bin/chromium", "/usr/bin/microsoft-edge"]
@@ -450,7 +451,7 @@ test("S2 browser: both shipped examples (note+code, note+code+diagram) render ca
   const env = { WLG_HIGHLIGHT_JS_DIR: ENGINE };
   for (const ex of ["code-and-note", "note-code-diagram"]) {
     const out = join(base, `${ex}.html`);
-    const r = gen(join(root, "examples", ex, "artifacts", "json", "page.json"), out, ex === "code-and-note" ? env : { ...env, WLG_MERMAID_DIR: process.env.WLG_MERMAID_DIR, WLG_MERMAID_BROWSER: process.env.WLG_MERMAID_BROWSER });
+    const r = gen(join(root, "examples", ex, "artifacts", "json", "page.json"), out, ex === "code-and-note" ? env : { ...env, WLG_MERMAID_DIR: MERMAID_DIR, WLG_MERMAID_BROWSER: MERMAID_BROWSER });
     assert.equal(r.status, 0, r.stderr);
     assert.equal(r.stdout + r.stderr, "");
     const page = JSON.parse(readFileSync(join(root, "examples", ex, "artifacts", "json", "page.json"), "utf8"));

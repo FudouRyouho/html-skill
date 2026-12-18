@@ -11,11 +11,12 @@ import { join, dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { browser, launch, load, sleep } from "./support/browser-page.mjs";
 import { paletteOptions } from "../../ui/themes/resolve.mjs";
+import { HIGHLIGHT_DIR } from "./support/engines.mjs";
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
-const ENGINE = process.env.WLG_HIGHLIGHT_JS_DIR;
+const ENGINE = HIGHLIGHT_DIR;
 const hasEngine = (() => { try { return JSON.parse(readFileSync(join(ENGINE, "node_modules", "highlight.js", "package.json"), "utf8")).version === "11.12.0"; } catch { return false; } })();
-const skip = hasEngine ? (browser ? false : "no Edge/Chrome found (set CHROME_PATH)") : "WLG_HIGHLIGHT_JS_DIR does not point to highlight.js 11.12.0";
+const skip = hasEngine ? (browser ? false : "no Edge/Chrome found (set CHROME_PATH)") : "highlight.js@11.12.0 is not installed (the generator's own install, or WLG_HIGHLIGHT_JS_DIR)";
 
 const SOURCES = {
   ts: { language: "typescript", source: "import type { Handler } from \"./types\";\r\n// note\r\nexport async function load<T extends object>(url: string, limit = 2): Promise<Event<T>[]> {\r\n  return [] as Event<T>[];\r\n}\r\n" },

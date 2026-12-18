@@ -10,11 +10,12 @@ import { join, dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { launchBrowser } from "./support/browser-harness.mjs";
 import { THEMES, roleOf, rgbOf } from "./support/palette.mjs";
+import { MERMAID_DIR, MERMAID_BROWSER } from "./support/engines.mjs";
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
 const script = join(repo, "packages", "generator", "cli.mjs");
-const ENGINE = process.env.WLG_MERMAID_DIR;
-const BROWSER = process.env.WLG_MERMAID_BROWSER;
+const ENGINE = MERMAID_DIR;
+const BROWSER = MERMAID_BROWSER;
 const hasEngine = (() => {
   try {
     const v = (p) => JSON.parse(readFileSync(join(ENGINE, "node_modules", p, "package.json"), "utf8")).version;

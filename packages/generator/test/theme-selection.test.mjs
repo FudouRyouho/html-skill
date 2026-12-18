@@ -9,6 +9,7 @@ import { fileURLToPath } from "node:url";
 import { resolveTheme, THEME_IDS, paletteOptions } from "../../ui/themes/resolve.mjs";
 import { loadDesignAssets } from "../design-assets.mjs";
 import { defaultPalette } from "../svg-inline.mjs";
+import { MERMAID_DIR, MERMAID_BROWSER } from "./support/engines.mjs";
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
 const cli = join(repo, "packages", "generator", "cli.mjs");
@@ -123,8 +124,8 @@ test("invalid theme is rejected without changing output", (t) => {
 });
 
 test("selected theme reaches real diagram SVG fallbacks in a standalone page", (t) => {
-  const engine = process.env.WLG_MERMAID_DIR;
-  const browser = process.env.WLG_MERMAID_BROWSER;
+  const engine = MERMAID_DIR;
+  const browser = MERMAID_BROWSER;
   try {
     const version = (name) => JSON.parse(readFileSync(join(engine, "node_modules", name, "package.json"), "utf8")).version;
     if (version("@mermaid-js/mermaid-cli") !== "12.2.0" || version("mermaid") !== "12.4.1" || !existsSync(browser)) throw new Error("engine unavailable");
