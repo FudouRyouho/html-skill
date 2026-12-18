@@ -129,8 +129,9 @@ test("browser 1440x900 (themePicker only): the bar uses the available page width
 });
 test("browser 1440x900 (index + themePicker): the bar spans the page, the compact bar sits on the index", browserSkip, async (t) => {
   const b = await open(t, out.both, 1440, 900);
-  const m = await j(b, `(()=>{const r=document.querySelector('.tp-bar').getBoundingClientRect(),n=document.querySelector('.wlg-pn').getBoundingClientRect(),body=document.querySelector('.wlg-pn-body').getBoundingClientRect();return {bl:r.left,br:r.right,nl:n.left,bodyR:body.right};})()`);
-  assert.ok(m.bl <= m.nl + 1.5, "the bar starts at or left of the index");
+  const m = await j(b, `(()=>{const r=document.querySelector('.tp-bar').getBoundingClientRect(),n=document.querySelector('.wlg-pn').getBoundingClientRect(),body=document.querySelector('.wlg-pn-body').getBoundingClientRect();return {cw:document.documentElement.clientWidth,bl:r.left,br:r.right,nl:n.left,bodyR:body.right};})()`);
+  // Above 75rem the page is uncapped and the index sits at the gutter (as on the validated Document page board, commit aec3658); the 72rem bar stays centered over it.
+  assert.ok(Math.abs(m.bl - (m.cw - m.br)) <= 1.5, "the bar is centered over the page");
   assert.ok(m.br >= m.bodyR - 1.5, "the bar reaches the right edge of the text column");
   assert.ok(m.br - m.bl >= 72 * 16 - 2, `the bar spans the page width (${m.br - m.bl}px)`);
   await b.evaluate("scrollTo(0,500)");
