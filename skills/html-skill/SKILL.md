@@ -45,8 +45,8 @@ Use to turn structured content (explanations, reports, comparisons, design notes
 2. Write `page.json` and one JSON file per referenced component in a new directory.
 3. From the html-skill repository root run:
    `node packages/generator/cli.mjs <dir>/page.json <output.html>`
-4. Exit 0 prints nothing. On exit 1 read `error [kind] file /pointer: message`, fix that field, run again. Exit 2 is a usage error.
-5. If a dependency is missing, report it and ask before running `npm install` in `packages/generator`.
+4. Exit 0 prints nothing; exit 2 is a usage error. On exit 1 read `error [kind] file /pointer: message` and fix that field. `[schema]` errors name the file on the first line and list `/pointer: message` lines below: start with the deepest pointer.
+5. Code (other than `plaintext`) and diagrams need the dependencies of `packages/generator`; diagrams also need an installed Chrome, Edge or Chromium. If one is missing, report it and ask before running `npm install` there.
 
 ## Output Contract
 

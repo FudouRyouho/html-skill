@@ -1,7 +1,12 @@
 # Input files
 
-Every file is one JSON object. "Text" below means a non-empty string, or an array of runs:
+Every file is one JSON object. "Text" below means a non-empty string, or a non-empty array of runs:
 `{ "text": "..." }`, `{ "code": "..." }`, `{ "link": "<anchor>", "text": "..." }`.
+Inside an array every item is a run object, never a bare string:
+
+```json
+[{ "text": "Run " }, { "code": "npm test" }, { "text": " first." }]
+```
 
 ## Manifest (`page.json`)
 
@@ -37,6 +42,12 @@ Every file is one JSON object. "Text" below means a non-empty string, or an arra
 ### Table and comparison cells
 
 A cell is text, or `{ "span": 2, "cell": <text> }`. Spans in each row add up to the number of columns. In a comparison, column 0 holds the criteria and is never spanned (nor is column 0 of a table with `rowHeaders`).
+
+## Minimums
+
+- `components`, `section.content`, list `items` and tabs panel `content`: at least 1.
+- `table`: at least 1 column and 1 row.
+- `comparison`: the criteria column plus at least 1 option column, and 1 row.
 
 ## Composition rules
 
