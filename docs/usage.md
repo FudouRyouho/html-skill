@@ -11,7 +11,7 @@ npm --prefix packages/generator install
 node packages/generator/cli.mjs examples/section/artifacts/json/page.json section.html
 ```
 
-Success prints nothing and writes the file. The install step is only needed for diagrams and highlighted code.
+Success prints nothing and writes the file. The examples contain highlighted code, so they need the install step; a page without diagrams or highlighted code does not.
 
 ## Write the input
 
