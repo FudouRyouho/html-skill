@@ -21,6 +21,8 @@ Inside an array every item is a run object, never a bare string:
 
 ## Components (each in its own file)
 
+Every component file starts with `"type"`, for example `{ "type": "note", "label": "Note", "body": "..." }`.
+
 | `type` | Required fields | Optional |
 | --- | --- | --- |
 | `section` | `title`, `level` (2-4), `content` | |
@@ -28,7 +30,7 @@ Inside an array every item is a run object, never a bare string:
 | `code` | `language` (Highlight.js name or `plaintext`), `source` | |
 | `diagram` | `title`, `textAlternative`, `source` (Mermaid) | |
 | `table` | `caption`, `columns` (strings), `rows` | `rowHeaders`, `dividers`, `zebra`, `stickyFirstColumn` |
-| `comparison` | `caption`, `columns`, `rows` | `recommended` (column index, 1 or more), `dividers`, `zebra`, `stickyFirstColumn` |
+| `comparison` | `caption`, `columns` (strings), `rows` | `recommended` (column index, 1 or more), `dividers`, `zebra`, `stickyFirstColumn` |
 | `tabs` | `label`, `panels`: 2-4 of `{ "label", "content": [{ "ref" }] }` | |
 | `modal` | `title`, `triggerLabel`, `body`: `{ "ref": "<form file>" }` | |
 | `form` | `field`: `{ "label" }` | |
@@ -41,6 +43,7 @@ Inside an array every item is a run object, never a bare string:
 
 ### Table and comparison cells
 
+`rows` is an array of rows, and each row an array of cells: `[["a", "b"], ["c", "d"]]`.
 A cell is text, or `{ "span": 2, "cell": <text> }`. Spans in each row add up to the number of columns. In a comparison, column 0 holds the criteria and is never spanned (nor is column 0 of a table with `rowHeaders`).
 
 ## Minimums
@@ -52,7 +55,7 @@ A cell is text, or `{ "span": 2, "cell": <text> }`. Spans in each row add up to 
 ## Composition rules
 
 - Refs resolve from the manifest's directory, also inside sections, tabs and modals.
-- The first section is level 2. A level increases by at most 1. Sections do not nest; level gives the hierarchy.
+- The first section is level 2. A level increases by at most 1. Sections do not nest and are never a `ref` inside another section: list each one in the manifest `components`, in reading order, and `level` gives the hierarchy (a level 3 section follows its level 2 parent in that list).
 - `section` content accepts: note, code, diagram, table, comparison, modal, tabs.
 - A tabs panel accepts: note, code, diagram, table, comparison.
 - `form` is valid only as a modal body.
