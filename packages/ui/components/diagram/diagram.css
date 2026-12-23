@@ -1,6 +1,6 @@
 /* Diagram: the single copy of every Diagram rule (frame, art, caption, text alternative). The generator embeds it only when the page has a Diagram; boards inline it through the ui-css build marker.
    Requires core.css tokens and the wlg-label class from core.css. The drawing sits on --code like the board's hand-drawn figures: every stroke the diagram paints is --edge-strong, which is at
-   least 3:1 on --code in all 16 palettes (measured, docs/generation.md). The SVG carries width=<viewBox width> and no height, so it is never upscaled (max-width:100% shrinks it into a narrow column
+   least 3:1 on --code in all 16 palettes (measured). The SVG carries width=<viewBox width> and no height, so it is never upscaled (max-width:100% shrinks it into a narrow column
    and the viewBox keeps the aspect ratio). Edge animation (Mermaid animate) is switched off for prefers-reduced-motion. In forced-colors mode the browser forces the frame to Canvas but leaves SVG fill
    and stroke alone (measured in emulation), which would put a light palette's dark ink on black: the frame is exempted (forced-color-adjust:none) so the drawing keeps its own contrast-checked pairs,
    like an image; it does not use system colours (checked in emulation only, the user tests it by hand). */

@@ -1,4 +1,4 @@
-// The fixed display map from a Highlight.js language key to the label every code block shows (docs/decisions.md, "Code block contract").
+// The fixed display map from a Highlight.js language key to the label every code block shows.
 // The map lives in the Code ui module (packages/ui/components/code/code.mts); the code-block board uses the same words and its test reads it. Run: node --test packages/ui/components/code/labels.test.mjs
 import test from "node:test";
 import assert from "node:assert/strict";

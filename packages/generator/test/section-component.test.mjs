@@ -293,7 +293,7 @@ test("slug rule (ASCII folding, the rule of the former design/components.js): NF
   assert.deepEqual(ids, ["usage", "usage-2", "usage-3", "usage-2-2", "section", "section-2", "resume", "resume-2", "resume-3", "\u03b5\u03bb\u03bb\u03b1\u03b4\u03b1"]);
   assert.equal(new Set(ids).size, ids.length);
 });
-// The former design/components.js slugify (removed, docs/decisions.md) dropped letters without an ASCII decomposition; the generator keeps them.
+// The former design/components.js slugify (removed) dropped letters without an ASCII decomposition; the generator keeps them.
 test("slug rule keeps letters without an ASCII decomposition (the former design/components.js dropped them)", async () => {
   const { slugify } = await import(pathToFileURL(join(repo, "packages", "generator", "sections.mjs")).href);
   assert.equal(slugify("\u0395\u03bb\u03bb\u03ac\u03b4\u03b1"), "\u03b5\u03bb\u03bb\u03b1\u03b4\u03b1");

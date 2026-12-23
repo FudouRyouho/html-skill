@@ -1,6 +1,6 @@
 // Inline Mermaid SVG: everything that happens between the engine's output and the page, except the audit (svg-audit-inline.mjs).
 //
-// Theming (the SENTINEL method, docs/decisions.md "Diagram contract"): Mermaid is rendered once with `theme: base` and an explicit, complete
+// Theming (the SENTINEL method): Mermaid is rendered once with `theme: base` and an explicit, complete
 // set of `themeVariables` in which every painted colour is one of six SENTINEL hex values, one per palette role. Each sentinel is then replaced
 // by `var(--<role>, <fallback>)` through an exact, closed map, so the drawing follows the Theme Picker live and still shows the default
 // palette where the custom properties are absent. Any other colour literal left in the output (a `style`/`classDef` colour from the source,
@@ -22,7 +22,7 @@ export const SENTINELS = Object.freeze({
   code: "#ab0006",
 });
 
-// Which Mermaid theme variable carries which role. Roles, by what the reader sees (all measured on 16 palettes, docs/generation.md):
+// Which Mermaid theme variable carries which role. Roles, by what the reader sees (all measured on 16 palettes):
 //   surface      node, actor, state and class-box fill
 //   ink          every text
 //   edge-strong  every stroke, line and arrowhead (the visible-border role, at least 3:1)

@@ -1,6 +1,6 @@
 // Generation-time Mermaid rendering. Loaded lazily, only when a page contains a Diagram.
 //
-// Trust contract (see docs/structure.md): the tool is executed as code. @mermaid-js/mermaid-cli (exactly 12.2.0), mermaid (exactly 12.4.1) and puppeteer are direct, exact-pinned
+// Trust contract (see docs/architecture.md): the tool is executed as code. @mermaid-js/mermaid-cli (exactly 12.2.0), mermaid (exactly 12.4.1) and puppeteer are direct, exact-pinned
 // dependencies of this package (package.json + lockfile, install scripts off) and are loaded from the generator's own node_modules; their versions are still verified at run time.
 //   WLG_MERMAID_DIR      OPTIONAL override: a directory containing node_modules/@mermaid-js/mermaid-cli and node_modules/mermaid at those exact versions
 //                        (sandboxed layouts, tests); only point it at installs you trust

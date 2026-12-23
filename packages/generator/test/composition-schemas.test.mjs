@@ -19,7 +19,7 @@ test('wire schemas preserve snapshot structure and derive reference guidance', (
     assert.equal(JSON.stringify(strip(schemas[name])), JSON.stringify(strip(snapshot)), 'keyword and branch ordering');
   }
   assert.equal(schemas.page.properties.components.description, "Ordered references, relative to the manifest's directory, using '/' separators, to a code, comparison, diagram, modal, note, section, table or tabs.");
-  assert.equal(schemas.section.description, "PROVISIONAL. A flat, titled section of a document: a heading (level 2-4) and an ordered, non-empty content array of small typed blocks (paragraph, list) or a local reference to a code, comparison, diagram, modal, note, table or tabs. Plain text only, never HTML. Sections do not nest and have no size cap on purpose (open questions, see docs/generation.md). Shape only: heading order, reference targets and link targets are checked as composition.");
+  assert.equal(schemas.section.description, "PROVISIONAL. A flat, titled section of a document: a heading (level 2-4) and an ordered, non-empty content array of small typed blocks (paragraph, list) or a local reference to a code, comparison, diagram, modal, note, table or tabs. Plain text only, never HTML. Sections do not nest and have no size cap on purpose (open questions). Shape only: heading order, reference targets and link targets are checked as composition.");
   assert.equal(schemas.section.properties.content.items.$ref, '#/definitions/block');
   assert.equal(schemas.section.definitions.block.oneOf[2].properties.ref.description, "Local path, relative to the manifest's directory, to a code, comparison, diagram, modal, note, table or tabs.");
 });

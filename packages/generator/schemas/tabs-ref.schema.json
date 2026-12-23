@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://html-skill.local/schemas/tabs-ref.schema.json",
   "title": "Tabs reference file",
-  "description": "Two to four labelled panels; each panel holds an ordered, non-empty list of references to local components (note, code, diagram, table or comparison). Plain text labels only; see docs/generation.md.",
+  "description": "Two to four labelled panels; each panel holds an ordered, non-empty list of references to local components (note, code, diagram, table or comparison). Plain text labels only; see docs/usage.md.",
   "additionalProperties": false,
   "type": "object",
   "required": [

@@ -1,4 +1,4 @@
-// Generated code block contract (docs/decisions.md, "Code block contract" and "Syntax colours"): canonical markup and hooks, per-placement ids,
+// Generated code block contract ("Code block contract" and "Syntax colours"): canonical markup and hooks, per-placement ids,
 // human label from the fixed map, accessible names, ONE shared copy script (explicit allowlist), no Highlight.js colours shipped.
 // Structural tests always run; the highlighted ones need WLG_HIGHLIGHT_JS_DIR (11.12.0). Browser checks of the same contract: packages/generator/test/code-block.browser.test.mjs.
 // Run: node --test packages/generator/test/code-block-contract.test.mjs

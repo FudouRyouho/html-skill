@@ -1,6 +1,6 @@
 // The `section` component: slug rule, composition checks and rendering. Pure and side-effect free (no I/O); the pipeline resolves
 // references and the renderer embeds the result. Kept separable on purpose: removing the component means deleting this file,
-// schemas/section.schema.json, its validator and the few call sites in pipeline.mjs / render.mjs (see docs/decisions.md).
+// schemas/section.schema.json, its validator and the few call sites in pipeline.mjs / render.mjs.
 //
 // A resolved section is the validated JSON with each `{ ref }` block replaced by `{ ref, component }` (the loaded and validated target).
 

@@ -37,7 +37,7 @@ export function compositionSchemas(registry, catalog = catalogOf(registry)) {
   const reference = { type: 'object', additionalProperties: false, required: ['ref'], properties: { ref: { description: `Local path, relative to the manifest's directory, to a ${list(targets('section'))}.`, type: 'string', minLength: 1 } } };
   const section = {
     '$schema': 'http://json-schema.org/draft-07/schema#', '$id': 'https://html-skill.local/schemas/section.schema.json', title: 'Section component',
-    description: `PROVISIONAL. A flat, titled section of a document: a heading (level 2-4) and an ordered, non-empty content array of small typed blocks (paragraph, list) or a local reference to a ${list(targets('section'))}. Plain text only, never HTML. Sections do not nest and have no size cap on purpose (open questions, see docs/generation.md). Shape only: heading order, reference targets and link targets are checked as composition.`,
+    description: `PROVISIONAL. A flat, titled section of a document: a heading (level 2-4) and an ordered, non-empty content array of small typed blocks (paragraph, list) or a local reference to a ${list(targets('section'))}. Plain text only, never HTML. Sections do not nest and have no size cap on purpose (open questions). Shape only: heading order, reference targets and link targets are checked as composition.`,
     type: 'object', additionalProperties: false, required: ['type', 'title', 'level', 'content'],
     properties: {
       type: { const: 'section' },
@@ -59,7 +59,7 @@ export function compositionSchemas(registry, catalog = catalogOf(registry)) {
   const plainLine = '^[^\\u0000-\\u001f\\u007f\\u2028\\u2029]*[^\\s\\u0000-\\u001f\\u007f\\u2028\\u2029][^\\u0000-\\u001f\\u007f\\u2028\\u2029]*$';
   const modalRef = {
     '$schema': 'http://json-schema.org/draft-07/schema#', '$id': 'https://html-skill.local/schemas/modal-ref.schema.json', title: 'Modal reference file',
-    description: 'A native dialog opened by a button, with one named body slot that references a local Form definition. Plain text only; see docs/modal-form.md.',
+    description: 'A native dialog opened by a button, with one named body slot that references a local Form definition. Plain text only.',
     additionalProperties: false, type: 'object', required: ['type', 'title', 'triggerLabel', 'body'],
     properties: {
       type: { const: 'modal' },
@@ -70,7 +70,7 @@ export function compositionSchemas(registry, catalog = catalogOf(registry)) {
   };
   const tabsRef = {
     '$schema': 'http://json-schema.org/draft-07/schema#', '$id': 'https://html-skill.local/schemas/tabs-ref.schema.json', title: 'Tabs reference file',
-    description: 'Two to four labelled panels; each panel holds an ordered, non-empty list of references to local components (note, code, diagram, table or comparison). Plain text labels only; see docs/generation.md.',
+    description: 'Two to four labelled panels; each panel holds an ordered, non-empty list of references to local components (note, code, diagram, table or comparison). Plain text labels only; see docs/usage.md.',
     additionalProperties: false, type: 'object', required: ['type', 'label', 'panels'],
     properties: {
       type: { const: 'tabs' },

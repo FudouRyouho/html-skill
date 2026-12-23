@@ -1,4 +1,4 @@
-// Generated code blocks in a real browser (docs/decisions.md, "Code block contract" and "Syntax colours"): token colours equal the palette's --syntax-* values for TypeScript,
+// Generated code blocks in a real browser ("Code block contract" and "Syntax colours"): token colours equal the palette's --syntax-* values for TypeScript,
 // JSON, shell and DIFF samples; contrast on the rendered block background in all 16 palettes; the accessibility tree names the block and the button; the shared copy script
 // copies the exact JSON payload (CR LF kept), says "Copied" on button and status and reverts after 1.8 s. Needs highlight.js 11.12.0 (WLG_HIGHLIGHT_JS_DIR) and Edge/Chrome.
 // Scratch (generated page, browser profile) is in the OS temp directory. Run: node --test packages/generator/test/code-block.browser.test.mjs

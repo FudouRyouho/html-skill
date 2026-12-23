@@ -79,7 +79,7 @@ test('the former body reference is not part of the output', () => {
   assert.ok(!render(MODAL, { n: 1 }).includes('forms/display-name.json'));
 });
 
-test('the dialog follows the shared dialog contract: close icon, glass hook, no scrim click closing, Cancel hook, texts decided in docs/decisions.md', () => {
+test('the dialog follows the shared dialog contract: close icon, glass hook, no scrim click closing, Cancel hook, decided texts', () => {
   const html = render(MODAL, { n: 1 });
   assert.ok(html.includes('<form method="dialog" class="wlg-modal__close-form"><button class="wlg-modal__close" aria-label="Close dialog">'));
   assert.ok(html.includes('data-glass-fx'));

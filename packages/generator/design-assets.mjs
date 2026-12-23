@@ -18,11 +18,11 @@
 // (CSS: @import, url(, http(s), </style, <!--; JS: </script). The UI registry supplies the picker renderer and component
 // assets; the UI theme catalog supplies palette metadata. The picker does not embed design/patterns.css.
 // A FOURTH explicit allowlist (OPTIONAL_DIALOG_ASSETS: dialog.js, read from the UI library: packages/ui/dialog.js) is read only when the page has a dialog (a modal component or `themePicker`), with the same
-// offline check as the other scripts. Decided (docs/decisions.md, Dialog contract): ONE shared dialog script for boards and generator. It reverses the earlier
+// offline check as the other scripts. Decided: ONE shared dialog script for boards and generator. It reverses the earlier
 // choice that the generator embeds no behaviour of the design kit; dialog.js is the single implementation of open, close-with-value, focus return, the scroll
 // lock, the one-dialog guard and the dismissal hook. The former design/components.js (removed; it only held slugify) was not an input either: the form behaviour it used to hold differed from the generated page's
 // contract (no form submission), so the document modal ships its own small form script (packages/ui/components/modal/modal.js) on top of dialog.js.
-// A FIFTH explicit allowlist (OPTIONAL_COPY_ASSETS: copy.js, read from the UI library: packages/ui/components/code/code.js) is read only when the page has a code block. Decided (docs/decisions.md, Code block contract): ONE shared copy
+// A FIFTH explicit allowlist (OPTIONAL_COPY_ASSETS: copy.js, read from the UI library: packages/ui/components/code/code.js) is read only when the page has a code block. Decided: ONE shared copy
 // script for boards and generator (the exact JSON payload stays, read from the block's code-source script). It reverses the generator's stance of embedding no design-kit
 // behaviour, for copy only. Same offline check as dialog.js; safe script comments are preserved.
 import { readFileSync } from "node:fs";

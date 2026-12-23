@@ -1,6 +1,6 @@
 // Public-command tests for the opt-in manifest flag `"index": true` (page index derived from level 2-3 sections).
 // Run: node --test packages/generator/test/page-index-flag.test.mjs. Engine-free. The documentation form is PROVISIONAL and the index schema is an OPEN QUESTION
-// (see docs/generation.md); the contract tested here is only the flag, the derived list and the embedded navigation assets.
+//; the contract tested here is only the flag, the derived list and the embedded navigation assets.
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
