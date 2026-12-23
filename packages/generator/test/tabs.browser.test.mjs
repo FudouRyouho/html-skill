@@ -59,8 +59,8 @@ async function press(b, key) {
 function session(t) {
   let b;
   t.after(async () => { if (b) { const r = await b.cleanup(); if (!r.childExited) t.diagnostic("browser child did not exit; profile kept: " + b.profile); } });
-  return async () => {
-    b = await launchBrowser({ browserPath });
+  return async (timeouts) => {
+    b = await launchBrowser({ browserPath, timeouts });
     await b.send("Emulation.setDeviceMetricsOverride", { width: 1000, height: 800, deviceScaleFactor: 1, mobile: false });
     await b.send("Page.enable");
     await b.send("Page.addScriptToEvaluateOnNewDocument", { source: "window.__errs=[];addEventListener('error',e=>__errs.push(String(e.message)));" });
@@ -123,15 +123,16 @@ async function host() {
     } catch { res.writeHead(404).end(); }
   });
   await new Promise((r) => server.listen(0, "127.0.0.1", r));
-  return { url: `http://127.0.0.1:${server.address().port}/`, close: () => new Promise((r) => server.close(r)) };
+  return { url: `http://127.0.0.1:${server.address().port}/`, close: () => new Promise((r) => { server.closeAllConnections(); server.close(r); }) };
 }
 
 test("the built UI client works in a host page without Generator: scoped init, late root, no double wiring", browserSkip, async (t) => {
   const h = await host();
   t.after(() => h.close());
-  const b = await session(t)();
+  // The first HTTP navigation of a fresh profile can take over 20 s on some machines (the request reaches this server late), so it gets a wider bound.
+  const b = await session(t)({ command: 60000 });
   await b.send("Page.navigate", { url: h.url });
-  for (let i = 0; i < 80 && !(await b.evaluate(`document.querySelector('[data-wlg-tabs-ready]') !== null`).catch(() => false)); i++) await sleep(50);
+  for (let i = 0; i < 600 && !(await b.evaluate(`document.querySelector('[data-wlg-tabs-ready]') !== null`).catch(() => false)); i++) await sleep(50);
   assert.equal(await b.evaluate(`document.querySelectorAll('[data-wlg-tabs-ready]').length`), 1);
   assert.equal(await b.evaluate(`document.documentElement.classList.contains('wlg-js') || !!window.WLG || !!window.WLGTabs`), false, "no global enhancement state");
   assert.equal(await b.evaluate(`getComputedStyle(document.body).getPropertyValue('--paper').trim().startsWith('#')`), true, "styled base loaded");
