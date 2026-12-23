@@ -11,8 +11,7 @@
         "Whether the spacing of the reserved zones should be optional.",
         "Whether the project ships as a dependency of another package or stands alone, and how engines are installed then.",
         "Schema errors for some inputs are noisy, and the command help lists fewer section references than are accepted.",
-        "A one-column comparison and duplicate references in tabs are accepted.",
-        "One browser test of the tabs client times out on navigation."
+        "A one-column comparison and duplicate references in tabs are accepted."
       ]
     }
   ]
