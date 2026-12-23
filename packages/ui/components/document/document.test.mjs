@@ -1,4 +1,5 @@
 import { test } from 'node:test';
+import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { renderPage, escapeHtml } from '../../../generator/render.mjs';
 import { render } from './document.mts';
@@ -6,10 +7,10 @@ import { render } from './document.mts';
  test('prepared shell exactly matches generator output', () => {
   for (const page of [{ title: 'A & <B>', lang: 'en' }, { title: 'Otra', lang: 'es' }]) {
     const lang = escapeHtml(page.lang), title = escapeHtml(page.title);
-    const css = 'main{max-width:42rem;margin:0 auto;padding:var(--section-gap) var(--gutter)}';
+    const css = readFileSync(new URL('./document.css', import.meta.url), 'utf8').replace(/\r\n?/g, '\n').replace(/\n+$/, '');
     // Frozen byte-for-byte shell of the original generator for empty pages.
-    const expected = `<!doctype html>\n<html lang="${lang}">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>${title}</title>\n<style>\n\n${css}\n</style>\n</head>\n<body class="wlg-page">\n<main>\n<header class="hero"><h1>${title}</h1></header>\n\n</main>\n</body>\n</html>\n`;
-    assert.equal(render({ lang, title, designCss: '', css, pickerMarkup: '', body: '', scripts: [] }), expected);
+    const expected = `<!doctype html>\n<html lang="${lang}">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>${title}</title>\n<style>\n\n/* ui component: document.css */\n${css}\n</style>\n</head>\n<body class="wlg-page">\n<main>\n<header class="hero"><h1>${title}</h1></header>\n<div class="wlg-shell"><div class="wlg-shell__grid">\n<div class="wlg-shell__slot"></div>\n<div class="wlg-shell__body">\n\n</div></div></div>\n</main>\n</body>\n</html>\n`;
+    assert.equal(render({ lang, title, designCss: '', css: `/* ui component: document.css */\n${css}`, pickerMarkup: '', body: '', scripts: [] }), expected);
     assert.equal(renderPage(page, [], undefined, undefined, []), expected);
   }
 });

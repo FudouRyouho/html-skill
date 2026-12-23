@@ -112,7 +112,7 @@ for (const [label, key] of [["index", "index"], ["index + themePicker", "both"]]
 }
 
 // ---- (a) picker bar width ----
-test("browser 1440x900 (themePicker only): the bar uses the available page width, wider than the 42rem reading column; compact it sits on the reading column", browserSkip, async (t) => {
+test("browser 1440x900 (themePicker only): the bar uses the available page width, up to 72rem; compact it sits on the reserved index zone", browserSkip, async (t) => {
   const b = await open(t, out.picker, 1440, 900);
   const m = await j(b, `(()=>{const r=document.querySelector('.tp-bar').getBoundingClientRect();return {w:r.width,l:r.left,r:r.right,inner:document.documentElement.clientWidth};})()`);
   assert.ok(m.w > 42 * 16 + 100, `bar ${m.w}px must be wider than the reading column`);
@@ -120,11 +120,11 @@ test("browser 1440x900 (themePicker only): the bar uses the available page width
   assert.ok(m.w >= Math.min(72 * 16, m.inner - 2 * 40) - 2, `bar ${m.w}px uses the available width (viewport ${m.inner})`);
   await b.evaluate("scrollTo(0,400)");
   await sleep(500);
-  const c = await j(b, `(()=>{const r=document.querySelector('.tp-bar').getBoundingClientRect(),cs=getComputedStyle(document.querySelector('main')),mr=document.querySelector('main').getBoundingClientRect();
-    return {compact:document.querySelector('.tp-bar').hasAttribute('data-compact'),dl:Math.abs(r.left-(mr.left+parseFloat(cs.paddingLeft))),w:r.width,doc:document.documentElement.scrollWidth,inner:innerWidth};})()`);
+  const c = await j(b, `(()=>{const r=document.querySelector('.tp-bar').getBoundingClientRect(),z=document.querySelector('.wlg-shell__slot').getBoundingClientRect();
+    return {compact:document.querySelector('.tp-bar').hasAttribute('data-compact'),dl:Math.abs(r.left-z.left),dw:Math.abs(r.width-z.width),doc:document.documentElement.scrollWidth,inner:innerWidth};})()`);
   assert.ok(c.compact);
-  assert.ok(c.dl <= 1.5, `compact bar left aligns with the reading column (${c.dl})`);
-  assert.ok(c.w <= 42 * 16, `compact bar is the reading column width (${c.w})`);
+  assert.ok(c.dl <= 1.5, `compact bar left aligns with the index zone (${c.dl})`);
+  assert.ok(c.dw <= 1.5, `compact bar is the index zone width (${c.dw})`);
   assert.ok(c.doc <= c.inner);
 });
 test("browser 1440x900 (index + themePicker): the bar spans the page, the compact bar sits on the index", browserSkip, async (t) => {

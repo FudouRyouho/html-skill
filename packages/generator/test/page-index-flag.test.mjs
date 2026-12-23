@@ -101,9 +101,9 @@ test("with the flag the index is derived from level 2-3 sections (nested, escape
     + '<li><a href="#usage">Usage</a><ol class="wlg-pn__sub"><li><a href="#usage-2">Usage</a></li></ol></li></ol></details></nav>');
   assert.ok(!nav.includes("deep-detail"), "level 4 is not indexed");
   for (const [, id] of nav.matchAll(/href="#([^"]*)"/g)) assert.ok(new RegExp(`<h[23] id="${id}"`).test(html), id);
-  assert.match(html, /<main>\n<header class="hero"><h1>Index &lt;page&gt;<\/h1><\/header>\n<div class="wlg-pn-root"><div class="wlg-pn-layout">\n<nav class="wlg-pn"/);
-  assert.match(html, /<\/nav>\n<div class="wlg-pn-body">\n<section class="doc-section"/);
-  assert.match(html, /<\/div><\/div>\n<\/main>/);
+  assert.match(html, /<main>\n<header class="hero"><h1>Index &lt;page&gt;<\/h1><\/header>\n<div class="wlg-pn-root wlg-shell"><div class="wlg-pn-layout wlg-shell__grid">\n<nav class="wlg-pn"/);
+  assert.match(html, /<\/nav>\n<div class="wlg-pn-body wlg-shell__body">\n<section class="doc-section"/);
+  assert.match(html, /<\/div><\/div><\/div>\n<\/main>/);
   assert.equal((html.match(/<nav /g) || []).length, 1);
   assert.equal((html.match(/id="wlg-pn-title"/g) || []).length, 1);
   assert.equal(generate({ index: true }).html, html, "deterministic");

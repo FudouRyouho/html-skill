@@ -297,21 +297,22 @@ test("browser: without JavaScript the trigger is not shown and the bar is a stat
 });
 
 // ---- Presentation (T3): measured in Edge ----
-test("browser 1440x900: with no page index the header spans the available width, compacts onto the reading column, and focus scrolling clears the sticky bar", browserSkip, async (t) => {
+test("browser 1440x900: with no page index the header spans the available width, compacts onto the index zone, and focus scrolling clears the sticky bar", browserSkip, async (t) => {
   const b = await session(t)(1440, 900);
   await open(b, flagged.out);
-  // At rest the bar uses the available page width (design default, up to 72rem), wider than the reading column (S7); compact, it sits on the reading column.
+  // At rest the bar uses the available page width (design default, up to 72rem), wider than the centre column (S7); compact, it sits on the reserved index zone.
   const box = (sel) => `(()=>{const r=document.querySelector('${sel}').getBoundingClientRect(),c=getComputedStyle(document.querySelector('${sel}'));return [r.left+parseFloat(c.paddingLeft),r.width-parseFloat(c.paddingLeft)-parseFloat(c.paddingRight)]})()`;
-  const [mainLeft, mainWidth] = await j(b, box("main"));
+  const [mainLeft, mainWidth] = await j(b, box(".wlg-shell__body"));
+  const [slotLeft, slotWidth] = await j(b, box(".wlg-shell__slot"));
   const [barLeft, barWidth] = await j(b, "(()=>{const r=document.querySelector('.tp-bar').getBoundingClientRect();return [r.left,r.width]})()");
-  assert.ok(barWidth > mainWidth + 100 && barLeft <= mainLeft + 0.5 && barLeft + barWidth >= mainLeft + mainWidth - 0.5, `at rest bar ${barLeft}/${barWidth} spans the page, wider than main content ${mainLeft}/${mainWidth}`);
-  // A spacer lets the short page scroll; compaction measures main, not the bar's own box.
+  assert.ok(barWidth > mainWidth + 100 && barLeft + barWidth >= mainLeft + mainWidth - 0.5, `at rest bar ${barLeft}/${barWidth} spans the page, wider than main content ${mainLeft}/${mainWidth}`);
+  // A spacer lets the short page scroll; compaction measures the zone, not the bar's own box.
   await b.evaluate("(()=>{const s=document.createElement('div');s.style.height='3000px';document.querySelector('main').appendChild(s);scrollTo(0,400)})()");
   await sleep(500);
   assert.equal(await b.evaluate("document.querySelector('.tp-bar').hasAttribute('data-compact')"), true);
   const [cLeft, cWidth] = await j(b, "(()=>{const r=document.querySelector('.tp-bar').getBoundingClientRect();return [r.left,r.width]})()");
-  assert.ok(Math.abs(cLeft - mainLeft) <= 1, `compact bar left ${cLeft} vs main content left ${mainLeft}`);
-  assert.ok(Math.abs(cWidth - mainWidth) <= 1, `compact bar width ${cWidth} vs main content width ${mainWidth}`);
+  assert.ok(Math.abs(cLeft - slotLeft) <= 1, `compact bar left ${cLeft} vs index zone left ${slotLeft}`);
+  assert.ok(Math.abs(cWidth - slotWidth) <= 1, `compact bar width ${cWidth} vs index zone width ${slotWidth}`);
   // Scroll-margin at desktop width: focusable content carries a margin that clears the sticky bar.
   const offset = await j(b, "(()=>{const bar=document.querySelector('.tp-bar').getBoundingClientRect();return {bottom:bar.bottom,margins:['.modal-host [data-wlg-modal-open]','.wlg-code__copy','pre'].map(s=>parseFloat(getComputedStyle(document.querySelector(s)).scrollMarginTop))}})()");
   for (const m of offset.margins) assert.ok(m >= offset.bottom, `scroll-margin-top ${m} clears the compact bar bottom ${offset.bottom}`);

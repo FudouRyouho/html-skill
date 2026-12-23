@@ -110,7 +110,7 @@ test("copy script: embedded once with comments, only on a page with a code block
   assert.equal(count(html, "<script>"), 1, "plaintext-only: the copy script only");
   const none = build(FILES, ["n/note.json"]);
   assert.doesNotMatch(none, /<script|WLGCopy|data-wlg-copy/, "no code block, no copy script");
-  const adapter = styleOf(none).replace(/\/\* ui: core\.css \*\/[^]*?(?=\n\/\* canonical design asset:|\n\/\* ui component:|\nmain\{)/, "");
+  const adapter = styleOf(none).replace(/\/\* ui: core\.css \*\/[^]*?(?=\n\/\* canonical design asset:|\n\/\* ui component:)/, "");
   assert.doesNotMatch(adapter, /hljs|code-source|wlg-code/, "no code rule when the page has no code block");
   assert.doesNotMatch(styleOf(none), /ui component: code\.css/, "no code block, no code.css");
 });
@@ -130,7 +130,7 @@ test("no Highlight.js stylesheet ships: a highlighted page's style is the canoni
   const components = style.slice(style.indexOf("/* ui: core.css */"), style.indexOf("/* ui component: code.css */"));
   assert.ok(components.includes("/* ui: core.css */") && !components.includes("/* ui component:"), "core.css (tokens and base rules) comes first, then the ui code.css block");
   assert.doesNotMatch(components, /hljs|wlg-code__/, "core.css holds no Code rule (they live in packages/ui/components/code/code.css)");
-  const outside = style.replace(/\/\* ui: core\.css \*\/[^]*?(?=\n\/\* canonical design asset:|\n\/\* ui component:|\nmain\{)/, "").replace(/\n\/\* ui component: code\.css \*\/[^]*?(?=\nmain\{)/, "");
+  const outside = style.replace(/\/\* ui: core\.css \*\/[^]*?(?=\n\/\* canonical design asset:|\n\/\* ui component:)/, "").replace(/\n\/\* ui component: code\.css \*\/[^]*?(?=\n\/\* ui component: document\.css)/, "");
   assert.equal(count(style, "/* ui component: code.css */"), 1, "code.css once");
   assert.doesNotMatch(outside, /hljs/, "no .hljs rule beyond the code.css mapping");
   assert.match(style, /\.wlg-code[^{]*\.hljs-keyword[^{]*\{[^}]*var\(--syntax-keyword\)/);

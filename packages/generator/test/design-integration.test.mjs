@@ -392,7 +392,7 @@ test("S1 browser: Graphite Mono / Tinted defaults reach the page (paper plane, o
   assert.equal(await css(b, ".wlg-code pre code", "fontFamily"), "ui-monospace, Consolas, monospace");
   assert.equal(await css(b, ".modal-host [data-wlg-modal-open]", "borderRadius"), "16px", "--radius-inner");
   assert.equal(await css(b, ".modal-dialog", "borderRadius"), "24px", "--radius-outer");
-  assert.equal(await css(b, "main", "maxWidth"), "672px");
+  assert.equal(await css(b, "main", "maxWidth"), "1200px", "--page-max plus both gutters, below 75rem");
   assert.equal(await b.evaluate("document.documentElement.classList.contains('wlg-js')"), true);
   await b.evaluate("document.querySelector('.modal-host [data-wlg-modal-open]').click()");
   await sleep(100);

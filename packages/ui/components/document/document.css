@@ -1,0 +1,15 @@
+/* The page shell, decided from the "Document page" board (design/src/01-document-page.html): three zones, the same with or without a page index.
+   Index zone | centre column | a reserved zone that has no component yet. The reserved zone exists from 75rem up; below that its behaviour is not defined.
+   The centre column takes its width from the grid track, never from its content. */
+main { max-width: calc(var(--page-max) + 2 * var(--gutter)); margin: 0 auto; padding: var(--section-gap) var(--gutter); }
+.wlg-shell { container-type: inline-size; }
+.wlg-shell__grid { display: block; }
+.wlg-shell__body { min-width: 0; }
+@container (min-width: 46rem) {
+  .wlg-shell__grid { display: grid; gap: var(--space-4); align-items: start; grid-template-columns: 15rem minmax(0, 1fr); }
+}
+@media (min-width: 75rem) {
+  main { max-width: 100%; }
+  .wlg-shell__grid { grid-template-columns: minmax(14rem, 18rem) minmax(0, 3fr) minmax(0, 1fr); }
+  .wlg-shell__body { width: 100%; max-width: 64rem; margin-inline: auto; }
+}
