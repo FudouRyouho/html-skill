@@ -1,0 +1,5 @@
+{
+  "type": "code",
+  "language": "json",
+  "source": "{\n  \"title\": \"Example\",\n  \"themePicker\": true,\n  \"components\": [\n    \"note.json\"\n  ]\n}"
+}

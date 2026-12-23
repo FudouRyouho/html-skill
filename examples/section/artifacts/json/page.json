@@ -1,0 +1,11 @@
+{
+  "title": "Section component",
+  "components": [
+    "purpose.json",
+    "flow.json",
+    "live.json",
+    "demo-section.json",
+    "minimum.json",
+    "command.json"
+  ]
+}

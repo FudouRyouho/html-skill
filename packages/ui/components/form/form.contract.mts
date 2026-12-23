@@ -17,7 +17,7 @@ export const FormSchema = Type.Object({
   $schema: "http://json-schema.org/draft-07/schema#",
   $id: "https://html-skill.local/schemas/form.schema.json",
   title: "Form definition",
-  description: "A local required text field. Valid only as the target of a Modal's body.ref, never as a top-level component. It never submits or stores data; see docs/modal-form.md.",
+  description: "A local required text field. Valid only as the target of a Modal's body.ref, never as a top-level component. It never submits or stores data.",
   additionalProperties: false,
 });
 

@@ -1,0 +1,23 @@
+{
+  "type": "table",
+  "caption": "Generator exit codes",
+  "columns": [
+    "Code",
+    "Meaning"
+  ],
+  "rows": [
+    [
+      "0",
+      "Page written"
+    ],
+    [
+      "1",
+      "Input rejected; the error is on stderr"
+    ],
+    [
+      "2",
+      "Usage error"
+    ]
+  ],
+  "zebra": true
+}

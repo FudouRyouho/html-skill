@@ -1,0 +1,5 @@
+{
+  "type": "code",
+  "language": "javascript",
+  "source": "const total = [1, 2, 3].reduce((a, b) => a + b, 0);\nconsole.log(total);"
+}

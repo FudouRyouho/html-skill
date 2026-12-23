@@ -1,0 +1,40 @@
+{
+  "type": "table",
+  "caption": "What is restricted",
+  "columns": [
+    "Area",
+    "Rule"
+  ],
+  "rows": [
+    [
+      "References",
+      [
+        {
+          "text": "Relative "
+        },
+        {
+          "code": ".json"
+        },
+        {
+          "text": " paths that stay inside the manifest directory, links resolved"
+        }
+      ]
+    ],
+    [
+      "Text",
+      "Plain text, escaped on output; no HTML or Markdown"
+    ],
+    [
+      "Diagrams",
+      "No init directives or front matter; the generated SVG is audited before it is embedded"
+    ],
+    [
+      "Stylesheets and scripts",
+      "An asset that would load something remote or close its tag is rejected"
+    ],
+    [
+      "Engines",
+      "Found without PATH lookup; nothing is downloaded during a run"
+    ]
+  ]
+}

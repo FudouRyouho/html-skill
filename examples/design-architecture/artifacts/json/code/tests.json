@@ -1,0 +1,5 @@
+{
+  "type": "code",
+  "language": "shell",
+  "source": "npm --prefix packages/generator test\nnode --test \"packages/ui/**/*.test.mjs\"\nnode --test examples/test/*.test.mjs\nnpm run build:validators\n"
+}

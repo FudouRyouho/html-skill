@@ -1,0 +1,5 @@
+{
+  "type": "code",
+  "language": "json",
+  "source": "{\n  \"type\": \"modal\",\n  \"title\": \"Leave a line\",\n  \"triggerLabel\": \"Open the form\",\n  \"body\": {\n    \"ref\": \"form.json\"\n  }\n}"
+}

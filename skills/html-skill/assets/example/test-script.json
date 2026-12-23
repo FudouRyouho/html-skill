@@ -1,0 +1,1 @@
+{ "type": "code", "language": "json", "source": "{ \"scripts\": { \"test\": \"node --test\" } }" }

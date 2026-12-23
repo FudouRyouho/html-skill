@@ -1,0 +1,29 @@
+{
+  "type": "section",
+  "title": "A nested level section",
+  "level": 3,
+  "content": [
+    {
+      "type": "paragraph",
+      "text": [
+        {
+          "text": "This is a level 3 section with a run of "
+        },
+        {
+          "code": "inline code"
+        },
+        {
+          "text": "."
+        }
+      ]
+    },
+    {
+      "type": "list",
+      "ordered": true,
+      "items": [
+        "First item",
+        "Second item"
+      ]
+    }
+  ]
+}

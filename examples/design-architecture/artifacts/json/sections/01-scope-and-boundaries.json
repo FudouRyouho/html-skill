@@ -1,0 +1,44 @@
+{
+  "type": "section",
+  "level": 2,
+  "title": "Scope and boundaries",
+  "content": [
+    {
+      "type": "paragraph",
+      "text": [
+        {
+          "text": "html-skill turns JSON files into one standalone HTML page. An author, usually an agent following "
+        },
+        {
+          "code": "skills/html-skill/SKILL.md"
+        },
+        {
+          "text": ", writes content only; the generator owns markup, styles, scripts and layout."
+        }
+      ]
+    },
+    {
+      "ref": "tables/parts.json"
+    },
+    {
+      "type": "paragraph",
+      "text": [
+        {
+          "text": "The dependency goes one way: the generator imports the UI library, and the UI library does not import the generator. Each package has its own "
+        },
+        {
+          "code": "package.json"
+        },
+        {
+          "text": " and dependencies."
+        }
+      ]
+    },
+    {
+      "ref": "diagrams/parts.json"
+    },
+    {
+      "ref": "notes/source-of-truth.json"
+    }
+  ]
+}

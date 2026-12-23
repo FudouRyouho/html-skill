@@ -1,0 +1,10 @@
+{
+  "title": "Comparison component",
+  "components": [
+    "purpose.json",
+    "flow.json",
+    "live.json",
+    "minimum.json",
+    "command.json"
+  ]
+}

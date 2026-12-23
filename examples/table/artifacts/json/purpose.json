@@ -1,0 +1,19 @@
+{
+  "type": "section",
+  "title": "What it is for",
+  "level": 2,
+  "content": [
+    {
+      "type": "paragraph",
+      "text": "A table presents rows of data under named columns."
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "Each cell is text or a spanning cell.",
+        "The spans in each row add up to the number of columns."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "type": "section",
+  "title": "What it is for",
+  "level": 2,
+  "content": [
+    {
+      "type": "paragraph",
+      "text": "A modal opens a dialog that asks the reader for one line of text. Nothing is stored or sent."
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "The body is a reference to a form file.",
+        "A form is valid only as a modal body and has one labelled field."
+      ]
+    }
+  ]
+}

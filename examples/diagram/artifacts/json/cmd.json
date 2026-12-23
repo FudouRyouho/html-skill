@@ -1,0 +1,5 @@
+{
+  "type": "code",
+  "language": "bash",
+  "source": "node packages/generator/cli.mjs examples/diagram/artifacts/json/page.json examples/diagram/document.html"
+}

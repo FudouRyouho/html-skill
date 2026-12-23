@@ -1,6 +1,6 @@
 /* Wireframe Liquid Glass tokens — canonical source (documented in design/system.md). Two independent axes: palette (data-theme) and glass finish (data-glass). */
 /* Breakpoints cannot be custom properties (CSS does not allow var() in a media or container condition), so their policy is stated here, not tokenized.
-   Breakpoint policy (decided, docs/decisions.md): components respond to their container width (as the page index already does at 46rem); the page skeleton has ONE viewport breakpoint; every value is in rem. The current mix (26, 30, 35, 40, 46, 48rem across viewport and container) is to be reduced to this policy; the single skeleton value is chosen in the "Document page" board. */
+   Breakpoint policy (decided): components respond to their container width (as the page index already does at 46rem); the page skeleton has ONE viewport breakpoint; every value is in rem. The current mix (26, 30, 35, 40, 46, 48rem across viewport and container) is to be reduced to this policy; the single skeleton value is chosen in the "Document page" board. */
 :root {
   --serif: Georgia, serif;
   --mono: ui-monospace, Consolas, monospace;

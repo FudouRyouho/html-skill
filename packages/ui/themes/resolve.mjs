@@ -38,7 +38,7 @@ export function themeRoles(id = 'graphite-mono') {
 // packages/ui/dist.test.mjs: a page without the Theme Picker must not mention the other, unused palettes/finishes).
 const themeFallback = `[data-theme]${THEME_IDS.map((t) => `:not([data-theme="${t}"])`).join('')}`;
 const glassFallback = `[data-glass]${FINISHES.map(({ id: f }) => `:not([data-glass="${f}"])`).join('')}`;
-// Aliased roles a palette need not declare itself (the alias rule, docs/decisions.md): reset them so a named
+// Aliased roles a palette need not declare itself (the alias rule): reset them so a named
 // ancestor's exception never leaks into the unknown-value fallback or a nested scope with no palette of its own.
 const resets = { '--state-edge': 'initial', '--action-fill': 'initial', '--action-on': 'initial', '--palette-highlight': 'initial' };
 // --syntax-comment is a pure hook (design/theme-model.mjs's PALETTE_NAME comment): no palette ever gives it a

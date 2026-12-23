@@ -1,0 +1,44 @@
+{
+  "type": "section",
+  "level": 3,
+  "title": "Nesting and anchors",
+  "content": [
+    {
+      "type": "paragraph",
+      "text": "The manifest holds a flat list. Only three things reference other files: a section, a tabs panel and a modal body."
+    },
+    {
+      "ref": "tables/nesting.json"
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        [
+          {
+            "text": "Sections do not nest: "
+          },
+          {
+            "code": "level"
+          },
+          {
+            "text": " gives the hierarchy, the first one is level 2 and a level grows by at most 1."
+          }
+        ],
+        [
+          {
+            "text": "A section anchor is derived from its title, and a run can link to it, like this link to "
+          },
+          {
+            "text": "the layout",
+            "link": "page-layout"
+          },
+          {
+            "text": "."
+          }
+        ],
+        "Every object is closed: an unknown field is rejected."
+      ]
+    }
+  ]
+}

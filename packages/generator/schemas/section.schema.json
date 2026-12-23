@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://html-skill.local/schemas/section.schema.json",
   "title": "Section component",
-  "description": "PROVISIONAL. A flat, titled section of a document: a heading (level 2-4) and an ordered, non-empty content array of small typed blocks (paragraph, list) or a local reference to a code, comparison, diagram, modal, note, table or tabs. Plain text only, never HTML. Sections do not nest and have no size cap on purpose (open questions, see docs/generation.md). Shape only: heading order, reference targets and link targets are checked as composition.",
+  "description": "PROVISIONAL. A flat, titled section of a document: a heading (level 2-4) and an ordered, non-empty content array of small typed blocks (paragraph, list) or a local reference to a code, comparison, diagram, modal, note, table or tabs. Plain text only, never HTML. Sections do not nest and have no size cap on purpose (open questions). Shape only: heading order, reference targets and link targets are checked as composition.",
   "type": "object",
   "additionalProperties": false,
   "required": [

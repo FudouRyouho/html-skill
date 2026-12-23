@@ -1,0 +1,19 @@
+{
+  "type": "section",
+  "title": "What it is for",
+  "level": 2,
+  "content": [
+    {
+      "type": "paragraph",
+      "text": "The theme picker lets the reader switch palette. It is enabled by a manifest field, not by a component file, and adds a page header with a theme dialog."
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "Set \"themePicker\": true in page.json.",
+        "The dialog offers palette and glass finish, with preview, Confirm and Cancel."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "type": "code",
+  "language": "json",
+  "source": "{\n  \"type\": \"tabs\",\n  \"label\": \"Views\",\n  \"panels\": [\n    {\n      \"label\": \"One\",\n      \"content\": [\n        {\n          \"ref\": \"one.json\"\n        }\n      ]\n    },\n    {\n      \"label\": \"Two\",\n      \"content\": [\n        {\n          \"ref\": \"two.json\"\n        }\n      ]\n    }\n  ]\n}"
+}

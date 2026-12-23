@@ -1,0 +1,10 @@
+{
+  "type": "section",
+  "title": "From input to output",
+  "level": 2,
+  "content": [
+    {
+      "ref": "flow-diagram.json"
+    }
+  ]
+}

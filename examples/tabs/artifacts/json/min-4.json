@@ -1,0 +1,5 @@
+{
+  "type": "code",
+  "language": "json",
+  "source": "{\n  \"type\": \"note\",\n  \"label\": \"Heads up\",\n  \"body\": \"Text is plain text.\"\n}"
+}

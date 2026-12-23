@@ -1,0 +1,20 @@
+{
+  "type": "section",
+  "title": "What it is for",
+  "level": 2,
+  "content": [
+    {
+      "type": "paragraph",
+      "text": "A section is a titled block of headings, prose and lists. It can hold other components by reference, and its level (2 to 4) gives the page its hierarchy."
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "The first section is level 2.",
+        "A level increases by at most 1.",
+        "Sections do not nest."
+      ]
+    }
+  ]
+}

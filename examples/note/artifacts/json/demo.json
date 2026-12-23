@@ -1,0 +1,6 @@
+{
+  "type": "note",
+  "label": "Keep in mind",
+  "body": "Text is plain text. HTML and Markdown are not interpreted.",
+  "kind": "important"
+}

@@ -6,7 +6,7 @@
 // Markup: the canonical `wlg-code` classes and hooks (code.css, packages/ui/components/code/code.js). The only generator-only hook is `script.code-source`: the exact source as JSON, which the shared
 // copy script copies verbatim (HTML parsing would turn CR LF in the visible text into LF). The focusable `pre` is `role="group"` named by `aria-label="<label>"` (a generic element
 // cannot carry a name, and "region" would add a landmark per block; aria-labelledby on the visible label was measured in Edge to give the UPPERCASE name, because the label is shown
-// with text-transform, while the button's aria-label is exact; docs/structure.md) and the copy button is `aria-label="Copy <label>"` (its visible text stays "Copy"). The copy button
+// with text-transform, while the button's aria-label is exact) and the copy button is `aria-label="Copy <label>"` (its visible text stays "Copy"). The copy button
 // is hidden without JavaScript by code.css (html:not(.wlg-js)), so it carries no `hidden` attribute. Highlighted token colours come from the `--syntax-*` mapping in code.css; no
 // Highlight.js stylesheet is shipped.
 
@@ -16,7 +16,7 @@ import type { Code } from "./code.contract.mts";
 
 type Ctx = { n: number; highlighted?: TrustedHtml };
 
-// The ONE small fixed display map for the language label of a code block (docs/decisions.md, "Code block contract": always shown, human readable).
+// The ONE small fixed display map for the language label of a code block (always shown, human readable).
 // Keys are the Highlight.js names and aliases that documents use; an unknown key falls back to itself with its first letter capitalised.
 // The code-block board writes the same words by hand; the board test (design/highlight-comparison.test.mjs) reads this map to keep them equal.
 export const LANGUAGE_LABELS = Object.freeze({

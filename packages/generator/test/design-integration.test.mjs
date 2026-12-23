@@ -392,7 +392,7 @@ test("S1 browser: Graphite Mono / Tinted defaults reach the page (paper plane, o
   assert.equal(await css(b, ".wlg-code pre code", "fontFamily"), "ui-monospace, Consolas, monospace");
   assert.equal(await css(b, ".modal-host [data-wlg-modal-open]", "borderRadius"), "16px", "--radius-inner");
   assert.equal(await css(b, ".modal-dialog", "borderRadius"), "24px", "--radius-outer");
-  assert.equal(await css(b, "main", "maxWidth"), "672px");
+  assert.equal(await css(b, "main", "maxWidth"), "1200px", "--page-max plus both gutters, below 75rem");
   assert.equal(await b.evaluate("document.documentElement.classList.contains('wlg-js')"), true);
   await b.evaluate("document.querySelector('.modal-host [data-wlg-modal-open]').click()");
   await sleep(100);
@@ -446,22 +446,24 @@ test("S1 browser: token colours are the palette's --syntax-* values (reversal: t
   assert.equal(await css(b, ".wlg-code pre", "borderTopColor"), "rgb(74, 74, 74)", "--line");
 });
 
-test("S2 browser: both shipped examples (note+code, note+code+diagram) render canonical, offline, with exact copy", existsSync(join(root, "examples", "code-and-note")) ? mixedSkip : { skip: "examples/ is not versioned yet" }, async (t) => {
+test("S2 browser: the code and diagram examples render canonical, offline, with exact copy", existsSync(join(root, "examples", "code")) ? mixedSkip : { skip: "examples/ is not versioned yet" }, async (t) => {
   const b = await session(t)();
   const env = { WLG_HIGHLIGHT_JS_DIR: ENGINE };
-  for (const ex of ["code-and-note", "note-code-diagram"]) {
+  for (const ex of ["code", "diagram"]) {
     const out = join(base, `${ex}.html`);
-    const r = gen(join(root, "examples", ex, "artifacts", "json", "page.json"), out, ex === "code-and-note" ? env : { ...env, WLG_MERMAID_DIR: MERMAID_DIR, WLG_MERMAID_BROWSER: MERMAID_BROWSER });
+    const r = gen(join(root, "examples", ex, "artifacts", "json", "page.json"), out, { ...env, WLG_MERMAID_DIR: MERMAID_DIR, WLG_MERMAID_BROWSER: MERMAID_BROWSER });
     assert.equal(r.status, 0, r.stderr);
     assert.equal(r.stdout + r.stderr, "");
-    const page = JSON.parse(readFileSync(join(root, "examples", ex, "artifacts", "json", "page.json"), "utf8"));
-    const sources = page.components.map((c) => JSON.parse(readFileSync(join(root, "examples", ex, "artifacts", "json", c), "utf8"))).filter((c) => c.type === "code").map((c) => c.source);
+    // Every referenced component in document order: the manifest refs, then the refs inside each section.
+    const read = (file) => JSON.parse(readFileSync(join(root, "examples", ex, "artifacts", "json", file), "utf8"));
+    const leaves = read("page.json").components.map(read).flatMap((c) => c.type === "section" ? c.content.filter((x) => x.ref).map((x) => read(x.ref)) : [c]);
+    const sources = leaves.filter((c) => c.type === "code").map((c) => c.source);
     await open(b, out);
     assert.equal(await b.evaluate("performance.getEntriesByType('resource').length"), 0, ex + " offline");
     assert.equal(await css(b, "body", "backgroundColor"), "rgb(18, 18, 18)", ex);
     assert.equal(await b.evaluate("document.querySelectorAll('.wlg-code').length"), sources.length);
-    if (ex === "note-code-diagram") {
-      assert.equal(await b.evaluate("document.querySelectorAll('figure.wlg-figure svg[role=img]').length"), 1, "the diagram is inline SVG");
+    if (ex === "diagram") {
+      assert.equal(await b.evaluate("document.querySelectorAll('figure.wlg-figure svg[role=img]').length"), leaves.filter((c) => c.type === "diagram").length, "the diagram is inline SVG");
       assert.equal(await b.evaluate("document.images.length"), 0, "and not an image");
       for (const side of ["Top", "Right", "Bottom", "Left"]) assert.equal(await css(b, "figure.wlg-figure", "margin" + side), "0px", "the shared Diagram figure margin is zero (" + side + ")");
       assert.equal(await css(b, ".wlg-figure__art", "backgroundColor"), "rgb(11, 11, 11)", "the figure surface is --code (graphite-mono), not a white slab");

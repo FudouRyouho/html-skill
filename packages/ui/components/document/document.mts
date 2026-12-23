@@ -21,10 +21,12 @@ export interface PreparedDocument {
   css: string;
   pickerMarkup: string;
   body: string;
+  /** Page index markup for the first zone of the shell; the zone stays reserved without it. */
+  index?: string;
   scripts: PreparedScript[];
 }
 
-export function render({ lang, title, description, designCss, css, pickerMarkup, body, scripts }: PreparedDocument): string {
+export function render({ lang, title, description, designCss, css, pickerMarkup, body, index, scripts }: PreparedDocument): string {
   checkInline(designCss, 'style', 'designCss');
   checkInline(css, 'style', 'css');
   const scriptHtml = scripts.map(({ content, banner, type }, i) => {
@@ -35,6 +37,8 @@ export function render({ lang, title, description, designCss, css, pickerMarkup,
     }
     return `\n<script${type === 'module' ? ' type="module"' : ''}>\n${banner === false ? '' : `/* ${banner} */\n`}${content}\n</script>`;
   }).join('');
+  // The page index classes are added only when there is an index to style.
+  const indexed = (names: string) => (index === undefined ? '' : names);
   return `<!doctype html>
 <html lang="${lang}">
 <head>
@@ -49,7 +53,11 @@ ${css}
 <body class="wlg-page">
 ${pickerMarkup}<main>
 <header class="hero"><h1>${title}</h1>${description ? `\n<p>${description}</p>` : ''}</header>
+<div class="${indexed('wlg-pn-root ')}wlg-shell"><div class="${indexed('wlg-pn-layout ')}wlg-shell__grid">
+${index ?? '<div class="wlg-shell__slot"></div>'}
+<div class="${indexed('wlg-pn-body ')}wlg-shell__body">
 ${body}
+</div></div></div>
 </main>${scriptHtml}
 </body>
 </html>

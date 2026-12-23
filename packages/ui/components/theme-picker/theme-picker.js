@@ -57,7 +57,7 @@
   });
 
 // Page header compaction. Scrolling sets [data-compact] on .tp-bar (hysteresis: on after 32px, off again under 8px). Measured here and applied through custom
-// properties on <html>: --tp-left / --tp-w (left edge and width of .wlg-pn, so the compact bar is exactly as wide as the index and sits above it; with no
+// properties on <html>: --tp-left / --tp-w (left edge and width of .wlg-pn or the shell's reserved, empty slot, so the compact bar is exactly as wide as the index and sits above it; with no
 // index, of main's content box, i.e. the content column; with neither, 15rem at the bar's own left edge) and
 // --tp-full-h (the expanded height, so the flow does not change when the bar shrinks). No storage, no network.
 function compactHeader() {
@@ -67,7 +67,7 @@ function compactHeader() {
   function measure() {
     var was = bar.hasAttribute('data-compact');
     if (was) bar.removeAttribute('data-compact');
-    var nav = document.querySelector('.wlg-pn'), main = nav ? null : document.querySelector('main'), host = bar.parentElement.getBoundingClientRect();
+    var nav = document.querySelector('.wlg-pn, .wlg-shell__slot'), main = nav ? null : document.querySelector('main'), host = bar.parentElement.getBoundingClientRect();
     var from = (nav || main || bar).getBoundingClientRect(), left = from.left, width = nav || main ? from.width : 0;
     if (main) {   // no page index: align with the content column (main's content box), not with the bar's own box
       var cs = getComputedStyle(main), pl = parseFloat(cs.paddingLeft) || 0, pr = parseFloat(cs.paddingRight) || 0;

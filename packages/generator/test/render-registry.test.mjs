@@ -181,11 +181,11 @@ test('renderPage preserves ordered placements and duplicate-title anchors with s
 test("renderPage emits each registered page block exactly as its UI renderer does", () => {
   const { components, expected, html, diagrams } = allPageBlocks();
   const page = renderPage({ title: "Registry parity" }, components, { html }, diagrams, []);
-  assert.equal(page.match(/<main>\n<header class="hero"><h1>Registry parity<\/h1><\/header>\n([\s\S]*?)\n<\/main>/)?.[1], expected.join("\n"));
+  assert.equal(page.match(/<div class="wlg-shell__body">\n([\s\S]*?)\n<\/div><\/div><\/div>\n<\/main>/)?.[1], expected.join("\n"));
 });
 
 test("generated component stylesheets have finite, unique CSS order keys", () => {
-  const needed = new Set(["page-index", ...[...registry.components.values()].filter(m => m.pageBlock).map(m => m.name)]);
+  const needed = new Set(["document", "page-index", ...[...registry.components.values()].filter(m => m.pageBlock).map(m => m.name)]);
   for (const name of needed) {
     for (const dependency of registry.components.get(name).uses ?? []) needed.add(dependency);
   }
@@ -279,6 +279,6 @@ test("renderPage emits the named page-index renderer's markup in the indexed lay
   const [{ data }] = fixturesFor(component);
   const sections = data.entries.map(({ level, title }) => ({ type: "section", level, title, content: [] }));
   const page = renderPage({ title: "Registry parity", index: true }, sections, undefined, undefined, [], undefined, { css: "", js: "" });
-  const indexMarkup = page.match(/<div class="wlg-pn-layout">\n([\s\S]*?)\n<div class="wlg-pn-body">/)?.[1];
+  const indexMarkup = page.match(/<div class="wlg-pn-layout wlg-shell__grid">\n([\s\S]*?)\n<div class="wlg-pn-body wlg-shell__body">/)?.[1];
   assert.equal(indexMarkup, rendererFor(component)(data));
 });

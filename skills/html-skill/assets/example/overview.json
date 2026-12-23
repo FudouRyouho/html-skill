@@ -1,0 +1,11 @@
+{
+  "type": "section",
+  "title": "Overview",
+  "level": 2,
+  "content": [
+    { "type": "paragraph", "text": [{ "text": "Every release follows the " }, { "link": "flow", "text": "same flow" }, { "text": "." }] },
+    { "type": "list", "ordered": false, "items": ["One branch per change.", [{ "text": "Run " }, { "code": "npm test" }, { "text": " before merging." }]] },
+    { "ref": "caveat.json" },
+    { "ref": "options.json" }
+  ]
+}

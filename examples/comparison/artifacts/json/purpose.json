@@ -1,0 +1,19 @@
+{
+  "type": "section",
+  "title": "What it is for",
+  "level": 2,
+  "content": [
+    {
+      "type": "paragraph",
+      "text": "A comparison sets options side by side against the same criteria. Column 0 holds the criteria."
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "At least one option column besides the criteria column.",
+        "recommended is the index of an option column, 1 or more."
+      ]
+    }
+  ]
+}

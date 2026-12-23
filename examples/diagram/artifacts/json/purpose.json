@@ -1,0 +1,20 @@
+{
+  "type": "section",
+  "title": "What it is for",
+  "level": 2,
+  "content": [
+    {
+      "type": "paragraph",
+      "text": "A diagram shows a flow, sequence, class model or state machine written in Mermaid. Its text alternative states the same content in words."
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "Allowed: flowchart or graph, sequenceDiagram, classDiagram, stateDiagram.",
+        "Directives, front matter and styling statements are not allowed.",
+        "Rendering needs the generator dependencies and a Chrome, Edge or Chromium browser."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "type": "table",
+  "caption": "What may reference what",
+  "columns": [
+    "Parent",
+    "Accepts"
+  ],
+  "rows": [
+    [
+      [
+        {
+          "code": "section"
+        }
+      ],
+      "note, code, diagram, table, comparison, modal, tabs"
+    ],
+    [
+      "tabs panel",
+      "note, code, diagram, table, comparison"
+    ],
+    [
+      [
+        {
+          "code": "modal"
+        }
+      ],
+      "one form"
+    ]
+  ]
+}

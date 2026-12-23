@@ -1,0 +1,72 @@
+{
+  "type": "table",
+  "caption": "Manifest fields",
+  "columns": [
+    "Field",
+    "Meaning"
+  ],
+  "rows": [
+    [
+      [
+        {
+          "code": "title"
+        },
+        {
+          "text": ", "
+        },
+        {
+          "code": "components"
+        }
+      ],
+      "Required: the page heading and the ordered list of component files"
+    ],
+    [
+      [
+        {
+          "code": "description"
+        },
+        {
+          "text": ", "
+        },
+        {
+          "code": "lang"
+        }
+      ],
+      "Optional page description and language"
+    ],
+    [
+      [
+        {
+          "code": "index"
+        }
+      ],
+      "Adds the page index; needs at least one section of level 2 or 3"
+    ],
+    [
+      [
+        {
+          "code": "themePicker"
+        }
+      ],
+      "Lets the reader change palette and glass finish for the session"
+    ],
+    [
+      [
+        {
+          "code": "theme"
+        }
+      ],
+      [
+        {
+          "text": "A palette ID; "
+        },
+        {
+          "code": "graphite-mono"
+        },
+        {
+          "text": " when omitted"
+        }
+      ]
+    ]
+  ]
+}

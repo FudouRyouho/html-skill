@@ -1,0 +1,1556 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Theme picker</title>
+<style>
+/* ui: core.css */
+/* Wireframe Liquid Glass tokens — canonical source (documented in design/system.md). Two independent axes: palette (data-theme) and glass finish (data-glass). */
+/* Breakpoints cannot be custom properties (CSS does not allow var() in a media or container condition), so their policy is stated here, not tokenized.
+   Breakpoint policy (decided): components respond to their container width (as the page index already does at 46rem); the page skeleton has ONE viewport breakpoint; every value is in rem. The current mix (26, 30, 35, 40, 46, 48rem across viewport and container) is to be reduced to this policy; the single skeleton value is chosen in the "Document page" board. */
+:root {
+  --serif: Georgia, serif;
+  --mono: ui-monospace, Consolas, monospace;
+  --sans: system-ui, sans-serif;
+
+  /* Spacing scale (4px base; 4/8/12/16/24/32). Pick by relationship, not by eye. */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  /* Layout margin: responsive page gutter. Never use it inside a component. */
+  --gutter: clamp(1rem, 3vw, 2.5rem);
+
+  /* Heading sizes. h1/h2 decided from the "Document page" board (design/src/01-document-page.html): h1 clamp(2.6rem, 7vw, 5.5rem), h2 clamp(1.8rem, 3vw, 2.5rem). h3/h4 remain unaddressed by that board and stay as-is (the generated document's section h3 and h4 use the two below). Fluid with a rem floor and ceiling. */
+  --text-h1: clamp(2.6rem, 7vw, 5.5rem);
+  --text-h2: clamp(1.8rem, 3vw, 2.5rem);
+  --text-h3: clamp(1.25rem, 2.4vw, 1.6rem);
+  --text-h4: 1.1rem;                /* fixed today: floor = ceiling */
+
+  /* Widths. --page-max is the widest the page shell grows (the board wrapper, the picker bar, the generated page with an index); --measure is the reading measure of a text block. The column widths of a page with and without an index (42rem, 48rem) and the index column (15rem) stay literals until the "Document page" board decides them. */
+  --page-max: 72rem;
+  --measure: 62ch;
+
+  /* Component spacing, separate from the gutter. */
+  --pair-gap: var(--space-2);       /* items that belong together: tabs, links, label + field */
+  --group-gap: var(--space-4);      /* controls in a group, blocks inside a surface */
+  --section-gap: var(--space-8);    /* sections of a page or board */
+  --inset: var(--space-2);          /* padding of a glass shell that hugs its controls */
+  --surface-pad: var(--space-4);    /* padding of a panel, form or code block */
+  --dialog-pad: var(--space-6);
+  --control-pad-y: var(--space-2);
+  --control-pad-x: var(--space-4);
+  --target: 44px;                   /* minimum touch target */
+
+  /* Geometry. Concentric rule: outer radius = inner radius + inset (24 = 16 + 8). */
+  --radius-outer: 24px;
+  --radius-inner: 16px;
+  --radius-pill: 999px;             /* fully rounded ends: buttons, flags, numbered dots */
+  --radius-sm: 4px;                 /* small chips and swatches */
+
+  --spring: cubic-bezier(.34, 1.56, .64, 1);
+  --duration-fast: .16s;            /* quick state changes: hover, current, pointer light */
+  --ease: ease;                     /* the easing of those quick transitions */
+
+  /* Focus ring: a --ring-width outline in --state-edge, --ring-offset away from the element (the paper-coloured gap of the two-tone ring is the same distance). */
+  --ring-width: 3px;
+  --ring-offset: 3px;
+
+  /* Layers. Dialogs use the native top layer, so they have no z-index; light layers inside an isolated stacking context (-1) stay local to their rule. */
+  --z-nav: 2;                       /* the sticky page index */
+  --z-header: 3;                    /* the picker bar, always above the page index */
+
+  color-scheme: dark;
+}
+
+/* Resolver: palette roles x optic amounts, evaluated on the CONSUMER itself (a custom property that uses var() is computed where it is
+   declared, so declaring these on an ancestor would freeze the palette of that ancestor). Add your own control to this selector list (.wlg-glass-material is the generic opt-in for a control that is not .wlg-glass), or
+   copy the declarations onto it. Consume: background: var(--finish-solid); then under @supports (backdrop-filter: blur(1px)) use
+   var(--finish-fill) with backdrop-filter: blur(var(--optic-blur)) saturate(var(--optic-sat)); keep --finish-solid under reduced transparency. */
+.wlg-glass,
+.wlg-glass-material {
+  --finish-body: color-mix(in srgb, var(--palette-glass-tint) var(--optic-tint), var(--palette-glass-base, var(--surface)));
+  --finish-body-on: color-mix(in srgb, var(--palette-glass-tint) var(--optic-tint), var(--palette-glass-selected, var(--tint)));
+  --finish-fill: color-mix(in srgb, var(--finish-body) var(--optic-fill), transparent);
+  --finish-fill-hover: color-mix(in srgb, var(--finish-body) var(--optic-fill-hover), transparent);
+  --finish-fill-on: color-mix(in srgb, var(--finish-body-on) var(--optic-fill-on), transparent);
+  --finish-solid: color-mix(in srgb, var(--palette-glass-tint) var(--optic-tint), var(--palette-glass-fallback, var(--surface)));
+  --finish-solid-on: color-mix(in srgb, var(--palette-glass-tint) var(--optic-tint), var(--palette-glass-fallback-selected, var(--tint)));
+  --finish-edge: color-mix(in srgb, var(--glass-edge) var(--optic-edge), transparent);
+  --finish-shadow: inset 0 1px 0 color-mix(in srgb, var(--palette-highlight, white) var(--optic-highlight), transparent), 0 var(--optic-drop-y) var(--optic-drop-blur) color-mix(in srgb, var(--palette-shadow) var(--optic-drop-alpha), transparent);
+  --finish-stripe-1: inset var(--optic-stripe) 0 0 var(--palette-mark-1);
+  --finish-stripe-2: inset var(--optic-stripe) 0 0 var(--palette-mark-2);
+  --finish-stripe-3: inset var(--optic-stripe) 0 0 var(--palette-mark-3);
+}
+
+/* ---- Base rules and shared controls. core.css is the single shared sheet: the tokens above come first and the base rules follow. ---- */
+/* Wireframe Liquid Glass components — canonical source. Requires the tokens above in this file. Prefix: wlg-. No dependencies. */
+.wlg-page { margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.65 var(--sans); }
+.wlg-page *, .wlg-page *::before, .wlg-page *::after { box-sizing: border-box; }
+.wlg-page a { color: var(--accent); }
+.wlg-page :focus-visible { outline: var(--ring-width) solid var(--state-edge, var(--accent)); outline-offset: var(--ring-offset); }
+.wlg-page h1, .wlg-page h2, .wlg-page h3 { font: 500 1rem/1.1 var(--serif); margin: .3em 0; }
+/* Sizes: the --text-h* tokens (see the tokens above in this file; h1/h2 decided from the "Document page" board). Today the canon h3 shares the h2 size; --text-h3 is the generated document's section h3. */
+.wlg-page h1 { font-size: var(--text-h1); }
+.wlg-page h2 { font-size: var(--text-h2); }
+.wlg-page h3 { font-size: var(--text-h2); }
+.wlg-page h1 { letter-spacing: -.055em; }
+/* Document hero: decorative background behind the title, decided from the "Document page" board (design/src/01-document-page.html). */
+.wlg-page .hero{border-bottom:1px solid var(--line);padding-block:2.7rem 1.8rem;position:relative;isolation:isolate}
+.wlg-page .hero::after{content:"";position:absolute;inset:0;z-index:-1;opacity:.34;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 27px,var(--line) 28px 29px),repeating-linear-gradient(90deg,transparent 0 27px,var(--line) 28px 29px);mask-image:linear-gradient(105deg,transparent 30%,black)}
+.wlg-page .hero p{max-width:55ch;color:var(--muted)}
+/* The label style (mono, bold, small, spaced, uppercase) is ONE rule shared by .wlg-label and the pattern parts that read as labels (their own colour, width and spacing stay in patterns.css; the Comparison row headers and flag repeat it in the Comparison component's own CSS). */
+.wlg-label, .wlg-steps__expect::before, .wlg-timeline time, .wlg-timeline__kind {
+  font: 700 .75rem/1.5 var(--mono); letter-spacing: .08em; text-transform: uppercase;
+}
+.wlg-label { color: var(--muted); }
+[hidden] { display: none !important; }
+
+/* Glass surface: opaque fallback first, enhancement second. Use only on controls. One material path for every page: the palette comes from data-theme and the optics from data-glass
+   (the tokens above in this file), and an absent, empty or unknown value resolves to the defaults (Graphite Mono, Tinted Separation), so no attribute is needed. Without color-mix() the surface stays the opaque --surface. */
+.wlg-glass { position: relative; background: var(--surface); border: 1px solid var(--glass-edge); border-radius: var(--radius-outer); }
+@supports (color: color-mix(in srgb, red 50%, blue)) {
+  .wlg-glass { background: var(--finish-solid); border-color: var(--finish-edge); box-shadow: var(--finish-shadow); }
+  @supports (backdrop-filter: blur(1px)) {
+    .wlg-glass { background: var(--finish-fill); backdrop-filter: blur(var(--optic-blur)) saturate(var(--optic-sat)); }
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .wlg-glass { background: var(--finish-solid); backdrop-filter: none; }
+  }
+}
+
+/* Controls */
+.wlg-button, .wlg-input, .wlg-select { color: inherit; font: inherit; min-height: var(--target);
+  padding: var(--control-pad-y) var(--control-pad-x);
+  border: 1px solid var(--edge-strong); border-radius: var(--radius-inner); background: var(--surface); }
+.wlg-input, .wlg-select { width: 100%; }
+.wlg-button { cursor: pointer; }
+.wlg-button:hover { background: var(--tint); }
+.wlg-button--primary, .wlg-button--primary:hover { color: var(--action-on, var(--on-accent)); background: var(--action-fill, var(--accent)); border-color: var(--glass-edge);
+  border-radius: var(--radius-pill); transition: scale .25s var(--spring); }
+.wlg-button--primary:active { scale: .96; }
+.wlg-field { display: grid; gap: var(--space-1); min-width: 0; font-size: .875rem; font-weight: 650; }
+
+/* Form: radius = inner + surface padding keeps fields concentric with the shell. */
+.wlg-form { padding: var(--surface-pad); display: grid; gap: var(--group-gap); border-radius: calc(var(--radius-inner) + var(--surface-pad)); }
+.wlg-form__fields { display: flex; flex-wrap: wrap; gap: var(--group-gap); }
+.wlg-form__fields > :first-child { flex: 1 1 calc((26rem - var(--group-gap)) / 3); }
+.wlg-form__fields > :nth-child(2) { flex: 2 1 calc((26rem - var(--group-gap)) * 2 / 3); }
+.wlg-form output { display: block; color: var(--muted); font-size: .875rem; }
+
+/* Motion */
+@media (prefers-reduced-motion: reduce) {
+  .wlg-button--primary { transition: none; }
+  .wlg-button--primary:active { scale: 1; }
+}
+:root {
+  --palette-name: "Graphite Mono";
+  --paper: #121212;
+  --ink: #f2f2f2;
+  --muted: #b8b8b8;
+  --accent: #e8e8e8;
+  --line: #4a4a4a;
+  --surface: #1e1e1e;
+  --tint: #303030;
+  --code: #0b0b0b;
+  --syntax-keyword: #d3d3d3;
+  --syntax-string: #c6c6c6;
+  --syntax-number: #8f8f8f;
+  --syntax-function: #a2a2a2;
+  --syntax-type: #868686;
+  --syntax-property: #989898;
+  --syntax-tag: #adadad;
+  --syntax-diff-add: #e4e4e4;
+  --syntax-diff-del: #7e7e7e;
+  --on-accent: #121212;
+  --glass-edge: #8c8c8c;
+  --edge-strong: #7e7e7e;
+  --scrim: #000000;
+  --palette-glass-tint: #707070;
+  --palette-shadow: #000000;
+  --palette-mark-1: #f0f0f0;
+  --palette-mark-2: #a8a8a8;
+  --palette-mark-3: #737373;
+  color-scheme: dark;
+}
+:root {
+  --optic-blur: 12px;
+  --optic-sat: 130%;
+  --optic-tint: 22%;
+  --optic-fill: 62%;
+  --optic-fill-hover: 74%;
+  --optic-fill-on: 74%;
+  --optic-edge: 70%;
+  --optic-highlight: 20%;
+  --optic-drop-y: 6px;
+  --optic-drop-blur: 18px;
+  --optic-drop-alpha: 30%;
+  --optic-stripe: 4px;
+}
+
+[data-theme]:not([data-theme="graphite-mono"]):not([data-theme="violet-haven"]):not([data-theme="petrol-brass"]):not([data-theme="dusk-horizon"]):not([data-theme="court-navy"]):not([data-theme="ember-copper"]):not([data-theme="glacial-cyan"]):not([data-theme="neon-district"]):not([data-theme="gilded-olive"]):not([data-theme="crimson-red"]):not([data-theme="peach-orchid-night"]):not([data-theme="rose-cream"]):not([data-theme="mint-meadow"]):not([data-theme="cherry-pink"]):not([data-theme="polar-navy"]):not([data-theme="peach-orchid"]) {
+  --state-edge: initial;
+  --action-fill: initial;
+  --action-on: initial;
+  --palette-highlight: initial;
+  --palette-name: "Graphite Mono";
+  --paper: #121212;
+  --ink: #f2f2f2;
+  --muted: #b8b8b8;
+  --accent: #e8e8e8;
+  --line: #4a4a4a;
+  --surface: #1e1e1e;
+  --tint: #303030;
+  --code: #0b0b0b;
+  --syntax-keyword: #d3d3d3;
+  --syntax-string: #c6c6c6;
+  --syntax-number: #8f8f8f;
+  --syntax-function: #a2a2a2;
+  --syntax-type: #868686;
+  --syntax-property: #989898;
+  --syntax-tag: #adadad;
+  --syntax-diff-add: #e4e4e4;
+  --syntax-diff-del: #7e7e7e;
+  --on-accent: #121212;
+  --glass-edge: #8c8c8c;
+  --edge-strong: #7e7e7e;
+  --scrim: #000000;
+  --palette-glass-tint: #707070;
+  --palette-shadow: #000000;
+  --palette-mark-1: #f0f0f0;
+  --palette-mark-2: #a8a8a8;
+  --palette-mark-3: #737373;
+  color-scheme: dark;
+}
+[data-glass]:not([data-glass="tinted-separation"]):not([data-glass="frosted-diffusion"]) {
+  --optic-blur: 12px;
+  --optic-sat: 130%;
+  --optic-tint: 22%;
+  --optic-fill: 62%;
+  --optic-fill-hover: 74%;
+  --optic-fill-on: 74%;
+  --optic-edge: 70%;
+  --optic-highlight: 20%;
+  --optic-drop-y: 6px;
+  --optic-drop-blur: 18px;
+  --optic-drop-alpha: 30%;
+  --optic-stripe: 4px;
+}
+[data-theme="graphite-mono"] {
+  --state-edge: initial;
+  --action-fill: initial;
+  --action-on: initial;
+  --palette-highlight: initial;
+  --syntax-comment: initial;
+  --palette-name: "Graphite Mono";
+  --paper: #121212;
+  --ink: #f2f2f2;
+  --muted: #b8b8b8;
+  --accent: #e8e8e8;
+  --line: #4a4a4a;
+  --surface: #1e1e1e;
+  --tint: #303030;
+  --code: #0b0b0b;
+  --syntax-keyword: #d3d3d3;
+  --syntax-string: #c6c6c6;
+  --syntax-number: #8f8f8f;
+  --syntax-function: #a2a2a2;
+  --syntax-type: #868686;
+  --syntax-property: #989898;
+  --syntax-tag: #adadad;
+  --syntax-diff-add: #e4e4e4;
+  --syntax-diff-del: #7e7e7e;
+  --on-accent: #121212;
+  --glass-edge: #8c8c8c;
+  --edge-strong: #7e7e7e;
+  --scrim: #000000;
+  --palette-glass-tint: #707070;
+  --palette-shadow: #000000;
+  --palette-mark-1: #f0f0f0;
+  --palette-mark-2: #a8a8a8;
+  --palette-mark-3: #737373;
+  color-scheme: dark;
+}
+[data-theme="violet-haven"] {
+  --state-edge: initial;
+  --action-fill: initial;
+  --action-on: initial;
+  --palette-highlight: initial;
+  --syntax-comment: initial;
+  --palette-name: "Violet Haven";
+  --paper: #171825;
+  --ink: #f5f0ff;
+  --muted: #c6bdd6;
+  --accent: #cfb5ff;
+  --line: #53516b;
+  --surface: #222436;
+  --tint: #343049;
+  --code: #10121e;
+  --syntax-keyword: #f5ccfe;
+  --syntax-string: #affebf;
+  --syntax-number: #f8b884;
+  --syntax-function: #70bbf7;
+  --syntax-type: #ada052;
+  --syntax-property: #47b6b0;
+  --syntax-tag: #febfc3;
+  --syntax-diff-add: #7d78d7;
+  --syntax-diff-del: #c06f0a;
+  --on-accent: #171322;
+  --glass-edge: #9687b5;
+  --edge-strong: #847f94;
+  --scrim: #080911;
+  --palette-glass-tint: #6a4fc0;
+  --palette-shadow: #080911;
+  --palette-mark-1: #3fb5aa;
+  --palette-mark-2: #e0a04a;
+  --palette-mark-3: #8f6be8;
+  color-scheme: dark;
+}
+[data-theme="petrol-brass"] {
+  --state-edge: initial;
+  --action-fill: initial;
+  --action-on: initial;
+  --palette-highlight: initial;
+  --syntax-comment: initial;
+  --palette-name: "Petrol & Brass";
+  --paper: #0b1214;
+  --ink: #edf3ef;
+  --muted: #adbfbb;
+  --accent: #dfbd83;
+  --line: #46666a;
+  --surface: #142528;
+  --tint: #1d3538;
+  --code: #091012;
+  --syntax-keyword: #ffd691;
+  --syntax-string: #cefbc5;
+  --syntax-number: #f4b79d;
+  --syntax-function: #87c8ee;
+  --syntax-type: #a693cc;
+  --syntax-property: #62b098;
+  --syntax-tag: #febdd4;
+  --syntax-diff-add: #e09036;
+  --syntax-diff-del: #528b90;
+  --on-accent: #1a1405;
+  --glass-edge: #86b8b2;
+  --edge-strong: #758381;
+  --scrim: #03090b;
+  --palette-glass-tint: #3f8f88;
+  --palette-shadow: #02090b;
+  --palette-mark-1: #76bcb4;
+  --palette-mark-2: #dfbd83;
+  --palette-mark-3: #c98d6a;
+  color-scheme: dark;
+}
+[data-theme="dusk-horizon"] {
+  --state-edge: initial;
+  --action-fill: initial;
+  --action-on: initial;
+  --palette-highlight: initial;
+  --syntax-comment: initial;
+  --palette-name: "Dusk Horizon";
+  --paper: #021f2e;
+  --ink: #fdf3ea;
+  --muted: #b9c9d4;
+  --accent: #ffa600;
+  --line: #2f5a73;
+  --surface: #08303f;
+  --tint: #2e3366;
+  --code: #011823;
+  --syntax-keyword: #ffc989;
+  --syntax-string: #aefebe;
+  --syntax-number: #ffaa9c;
+  --syntax-function: #4ccaff;
+  --syntax-type: #ad87ed;
+  --syntax-property: #1cb4b4;
+  --syntax-tag: #fed8fb;
+  --syntax-diff-add: #ab9a0a;
+  --syntax-diff-del: #ca6597;
+  --on-accent: #2a1800;
+  --glass-edge: #8aa7c9;
+  --edge-strong: #758a97;
+  --scrim: #011018;
+  --palette-glass-tint: #bc5090;
+  --palette-shadow: #010f18;
+  --palette-mark-1: #ff6361;
+  --palette-mark-2: #ffa600;
+  --palette-mark-3: #bc5090;
+  color-scheme: dark;
+}
+[data-theme="court-navy"] {
+  --state-edge: initial;
+  --action-fill: initial;
+  --action-on: initial;
+  --palette-highlight: initial;
+  --syntax-comment: initial;
+  --palette-name: "Court Navy";
+  --paper: #0b1633;
+  --ink: #f3f5fb;
+  --muted: #b4bdd6;
+  --accent: #e7a801;
+  --line: #2c4278;
+  --surface: #13274f;
+  --tint: #22356d;
+  --code: #070f24;
+  --syntax-keyword: #fecb6f;
+  --syntax-string: #a8ffc6;
+  --syntax-number: #fdb299;
+  --syntax-function: #74c4fe;
+  --syntax-type: #ab8afd;
+  --syntax-property: #41b2b2;
+  --syntax-tag: #fecad8;
+  --syntax-diff-add: #ab9a0a;
+  --syntax-diff-del: #3883d1;
+  --on-accent: #1c1400;
+  --glass-edge: #7f93c9;
+  --edge-strong: #7d87a1;
+  --scrim: #040a1c;
+  --palette-glass-tint: #ce1141;
+  --palette-shadow: #040a1c;
+  --palette-mark-1: #ef4466;
+  --palette-mark-2: #e7a801;
+  --palette-mark-3: #6f8fe0;
+  color-scheme: dark;
+}
+[data-theme="ember-copper"] {
+  --state-edge: initial;
+  --action-fill: initial;
+  --action-on: initial;
+  --palette-highlight: initial;
+  --syntax-comment: initial;
+  --palette-name: "Ember Copper";
+  --paper: #1a0f0b;
+  --ink: #fff1e8;
+  --muted: #d8bfb0;
+  --accent: #ff9f73;
+  --line: #6b3b2a;
+  --surface: #2a1913;
+  --tint: #43261b;
+  --code: #120a07;
+  --syntax-keyword: #f4b29b;
+  --syntax-string: #c0ffc1;
+  --syntax-number: #e1dc8f;
+  --syntax-function: #79c8fe;
+  --syntax-type: #aa8cdf;
+  --syntax-property: #28c6bf;
+  --syntax-tag: #fecee4;
+  --syntax-diff-add: #feb354;
+  --syntax-diff-del: #a17275;
+  --on-accent: #2a0f05;
+  --glass-edge: #c98a6c;
+  --edge-strong: #8b786d;
+  --scrim: #0e0604;
+  --palette-glass-tint: #b5471f;
+  --palette-shadow: #0e0604;
+  --palette-mark-1: #d9622b;
+  --palette-mark-2: #ff9f73;
+  --palette-mark-3: #ffc9a3;
+  color-scheme: dark;
+}
+[data-theme="glacial-cyan"] {
+  --state-edge: initial;
+  --action-fill: initial;
+  --action-on: initial;
+  --palette-highlight: initial;
+  --syntax-comment: initial;
+  --palette-name: "Glacial Cyan";
+  --paper: #071420;
+  --ink: #eaf8ff;
+  --muted: #a9c4d4;
+  --accent: #5fd8ee;
+  --line: #285a73;
+  --surface: #0d2434;
+  --tint: #14384f;
+  --code: #050e17;
+  --syntax-keyword: #5ce5fe;
+  --syntax-string: #d5fbaf;
+  --syntax-number: #fdb584;
+  --syntax-function: #a5a4dd;
+  --syntax-type: #b39e4b;
+  --syntax-property: #75b794;
+  --syntax-tag: #fdb8c2;
+  --syntax-diff-add: #44efd6;
+  --syntax-diff-del: #6279d3;
+  --on-accent: #03212b;
+  --glass-edge: #6fb0cc;
+  --edge-strong: #718796;
+  --scrim: #030b13;
+  --palette-glass-tint: #1b8bb8;
+  --palette-shadow: #030b13;
+  --palette-mark-1: #2f7fe0;
+  --palette-mark-2: #5fd8ee;
+  --palette-mark-3: #a7f0ff;
+  color-scheme: dark;
+}
+[data-theme="neon-district"] {
+  --state-edge: #ff94fa;
+  --action-fill: #f74bf1;
+  --action-on: initial;
+  --palette-highlight: initial;
+  --syntax-comment: initial;
+  --palette-name: "Neon District";
+  --paper: #0d0814;
+  --ink: #f4f0ff;
+  --muted: #bdb3d6;
+  --accent: #22d2fc;
+  --line: #3f4f86;
+  --surface: #0a2431;
+  --tint: #3d1259;
+  --code: #060a13;
+  --syntax-keyword: #8be3ff;
+  --syntax-string: #d7fc96;
+  --syntax-number: #feb582;
+  --syntax-function: #90aafe;
+  --syntax-type: #cc7ec7;
+  --syntax-property: #38c9a1;
+  --syntax-tag: #fecad4;
+  --syntax-diff-add: #929215;
+  --syntax-diff-del: #028a9b;
+  --on-accent: #0d0814;
+  --glass-edge: #5fbfe6;
+  --edge-strong: #7b738d;
+  --scrim: #07030f;
+  --palette-glass-tint: #8a2fa8;
+  --palette-shadow: #05020a;
+  --palette-mark-1: #f74bf1;
+  --palette-mark-2: #22d2fc;
+  --palette-mark-3: #c6ff3d;
+  color-scheme: dark;
+}
+[data-theme="gilded-olive"] {
+  --state-edge: initial;
+  --action-fill: initial;
+  --action-on: initial;
+  --palette-highlight: initial;
+  --syntax-comment: initial;
+  --palette-name: "Gilded Olive";
+  --paper: #15180b;
+  --ink: #fff8dc;
+  --muted: #d3cba0;
+  --accent: #ffd700;
+  --line: #5f6e32;
+  --surface: #202713;
+  --tint: #3b2a17;
+  --code: #0e1007;
+  --syntax-keyword: #f6eb4a;
+  --syntax-string: #b5fea6;
+  --syntax-number: #f79e76;
+  --syntax-function: #79c2ff;
+  --syntax-type: #b484e8;
+  --syntax-property: #18c6c6;
+  --syntax-tag: #fed1d6;
+  --syntax-diff-add: #fdbd5d;
+  --syntax-diff-del: #a77971;
+  --on-accent: #1d1700;
+  --glass-edge: #a8b06a;
+  --edge-strong: #807d5f;
+  --scrim: #0c0e05;
+  --palette-glass-tint: #556b2f;
+  --palette-shadow: #090a03;
+  --palette-mark-1: #c8693a;
+  --palette-mark-2: #ffd700;
+  --palette-mark-3: #8aa043;
+  color-scheme: dark;
+}
+[data-theme="crimson-red"] {
+  --state-edge: initial;
+  --action-fill: initial;
+  --action-on: initial;
+  --palette-highlight: initial;
+  --syntax-comment: initial;
+  --palette-name: "Crimson Night";
+  --paper: #020117;
+  --ink: #fdeff2;
+  --muted: #cdb8c6;
+  --accent: #ff8da3;
+  --line: #7a2335;
+  --surface: #070633;
+  --tint: #5e101e;
+  --code: #010010;
+  --syntax-keyword: #f4b1a7;
+  --syntax-string: #abffc8;
+  --syntax-number: #feb760;
+  --syntax-function: #70adfc;
+  --syntax-type: #aba22f;
+  --syntax-property: #0fb6cc;
+  --syntax-tag: #c3c9fe;
+  --syntax-diff-add: #826ecd;
+  --syntax-diff-del: #c55c43;
+  --on-accent: #2a0008;
+  --glass-edge: #c25a74;
+  --edge-strong: #87798a;
+  --scrim: #01000e;
+  --palette-glass-tint: #9e1b32;
+  --palette-shadow: #010008;
+  --palette-mark-1: #dc143c;
+  --palette-mark-2: #ff8da3;
+  --palette-mark-3: #7d7df0;
+  color-scheme: dark;
+}
+[data-theme="peach-orchid-night"] {
+  --state-edge: initial;
+  --action-fill: #713082;
+  --action-on: #fff0e3;
+  --palette-highlight: initial;
+  --syntax-comment: initial;
+  --palette-name: "Peach Orchid Night";
+  --paper: #21141d;
+  --ink: #fff0e3;
+  --muted: #e9c8e3;
+  --accent: #efaae8;
+  --line: #6d4764;
+  --surface: #3a2336;
+  --tint: #4d2b50;
+  --code: #170d14;
+  --syntax-keyword: #dab1f8;
+  --syntax-string: #bcfdae;
+  --syntax-number: #feb679;
+  --syntax-function: #9ca2f6;
+  --syntax-type: #b39e49;
+  --syntax-property: #3dbbbb;
+  --syntax-tag: #ffc0b6;
+  --syntax-diff-add: #d0d3ff;
+  --syntax-diff-del: #c85e83;
+  --on-accent: #21141d;
+  --glass-edge: #b98ab0;
+  --edge-strong: #987f93;
+  --scrim: #12090f;
+  --palette-glass-tint: #8f4a9e;
+  --palette-shadow: #0d060b;
+  --palette-mark-1: #713082;
+  --palette-mark-2: #f6cdea;
+  --palette-mark-3: #a58ae0;
+  color-scheme: dark;
+}
+[data-theme="rose-cream"] {
+  --state-edge: initial;
+  --action-fill: initial;
+  --action-on: initial;
+  --palette-highlight: initial;
+  --syntax-comment: initial;
+  --palette-name: "Rose Cream";
+  --paper: #fffbe8;
+  --ink: #3b1830;
+  --muted: #6d4a5e;
+  --accent: #8c1853;
+  --line: #e3b6c6;
+  --surface: #fff2e4;
+  --tint: #ffd9e3;
+  --code: #ffe6e4;
+  --syntax-keyword: #7c012d;
+  --syntax-string: #066d3d;
+  --syntax-number: #4f2500;
+  --syntax-function: #105b86;
+  --syntax-type: #5a4703;
+  --syntax-property: #064a43;
+  --syntax-tag: #4b1f7e;
+  --syntax-diff-add: #6857b3;
+  --syntax-diff-del: #9c5302;
+  --on-accent: #fffbe8;
+  --glass-edge: #c9809f;
+  --edge-strong: #90747f;
+  --scrim: #3b1830;
+  --palette-glass-tint: #f48fb8;
+  --palette-shadow: #5a2441;
+  --palette-mark-1: #8c1853;
+  --palette-mark-2: #d9772f;
+  --palette-mark-3: #7a5bb0;
+  color-scheme: light;
+}
+[data-theme="mint-meadow"] {
+  --state-edge: initial;
+  --action-fill: initial;
+  --action-on: initial;
+  --palette-highlight: initial;
+  --syntax-comment: initial;
+  --palette-name: "Mint Meadow";
+  --paper: #f4fbea;
+  --ink: #15301c;
+  --muted: #4d6652;
+  --accent: #165a2e;
+  --line: #b6cfa6;
+  --surface: #e8f4da;
+  --tint: #d2f29a;
+  --code: #dbeccb;
+  --syntax-keyword: #075a2a;
+  --syntax-string: #0c6b7c;
+  --syntax-number: #4e2502;
+  --syntax-function: #345995;
+  --syntax-type: #5a4202;
+  --syntax-property: #4a356c;
+  --syntax-tag: #6c2239;
+  --syntax-diff-add: #034e44;
+  --syntax-diff-del: #346e05;
+  --on-accent: #f4fbea;
+  --glass-edge: #7fa77f;
+  --edge-strong: #6e8470;
+  --scrim: #15301c;
+  --palette-glass-tint: #5fd39a;
+  --palette-shadow: #1e3b24;
+  --palette-mark-1: #165a2e;
+  --palette-mark-2: #6fae2b;
+  --palette-mark-3: #2aa57a;
+  color-scheme: light;
+}
+[data-theme="cherry-pink"] {
+  --state-edge: initial;
+  --action-fill: initial;
+  --action-on: initial;
+  --palette-highlight: initial;
+  --syntax-comment: initial;
+  --palette-name: "Cherry Pop";
+  --paper: #fff4fa;
+  --ink: #3d0b26;
+  --muted: #7a2f57;
+  --accent: #8a0044;
+  --line: #f29cc6;
+  --surface: #ffe3f1;
+  --tint: #ffbfdf;
+  --code: #ffd3e8;
+  --syntax-keyword: #710228;
+  --syntax-string: #226335;
+  --syntax-number: #683701;
+  --syntax-function: #0d5896;
+  --syntax-type: #635e00;
+  --syntax-property: #025b66;
+  --syntax-tag: #4b1f7e;
+  --syntax-diff-add: #630800;
+  --syntax-diff-del: #7c4f55;
+  --on-accent: #fff4fa;
+  --glass-edge: #e0559d;
+  --edge-strong: #995d7d;
+  --scrim: #3d0b26;
+  --palette-glass-tint: #ff80bf;
+  --palette-shadow: #6b0a3a;
+  --palette-mark-1: #e00070;
+  --palette-mark-2: #b7005c;
+  --palette-mark-3: #ff80bf;
+  color-scheme: light;
+}
+[data-theme="polar-navy"] {
+  --state-edge: var(--ink);
+  --action-fill: initial;
+  --action-on: initial;
+  --palette-highlight: initial;
+  --syntax-comment: initial;
+  --palette-name: "Polar Navy";
+  --paper: #edf4ff;
+  --ink: #11234b;
+  --muted: #3a4c75;
+  --accent: #2456d8;
+  --line: #a9c0ea;
+  --surface: #e1ecff;
+  --tint: #d3e2ff;
+  --code: #dbe7fb;
+  --syntax-keyword: #3d2597;
+  --syntax-string: #076e32;
+  --syntax-number: #572400;
+  --syntax-function: #006d7b;
+  --syntax-type: #5c4c04;
+  --syntax-property: #71295d;
+  --syntax-tag: #681726;
+  --syntax-diff-add: #1c0041;
+  --syntax-diff-del: #0465af;
+  --on-accent: #f8fbff;
+  --glass-edge: #5f7fc9;
+  --edge-strong: #6c7b9c;
+  --scrim: #11234b;
+  --palette-glass-tint: #7fa4f5;
+  --palette-shadow: #11234b;
+  --palette-mark-1: #2456d8;
+  --palette-mark-2: #11234b;
+  --palette-mark-3: #6f95ee;
+  color-scheme: light;
+}
+[data-theme="peach-orchid"] {
+  --state-edge: initial;
+  --action-fill: initial;
+  --action-on: initial;
+  --palette-highlight: initial;
+  --syntax-comment: initial;
+  --palette-name: "Peach Orchid";
+  --paper: #fff0e3;
+  --ink: #3a1236;
+  --muted: #6b3f63;
+  --accent: #713082;
+  --line: #e3b2cf;
+  --surface: #ffe1cf;
+  --tint: #f6cdea;
+  --code: #fcd8c8;
+  --syntax-keyword: #48197e;
+  --syntax-string: #0a6e32;
+  --syntax-number: #542700;
+  --syntax-function: #0a6281;
+  --syntax-type: #5c4c00;
+  --syntax-property: #05433a;
+  --syntax-tag: #5b0d1e;
+  --syntax-diff-add: #8c4354;
+  --syntax-diff-del: #544fa9;
+  --on-accent: #fff0e3;
+  --glass-edge: #b8689f;
+  --edge-strong: #8f6a82;
+  --scrim: #3a1236;
+  --palette-glass-tint: #f0a6d6;
+  --palette-shadow: #4d1f4f;
+  --palette-mark-1: #713082;
+  --palette-mark-2: #e0609f;
+  --palette-mark-3: #a58ae0;
+  color-scheme: light;
+}
+[data-glass="tinted-separation"] {
+  --optic-blur: 12px;
+  --optic-sat: 130%;
+  --optic-tint: 22%;
+  --optic-fill: 62%;
+  --optic-fill-hover: 74%;
+  --optic-fill-on: 74%;
+  --optic-edge: 70%;
+  --optic-highlight: 20%;
+  --optic-drop-y: 6px;
+  --optic-drop-blur: 18px;
+  --optic-drop-alpha: 30%;
+  --optic-stripe: 4px;
+}
+[data-glass="frosted-diffusion"] {
+  --optic-blur: 28px;
+  --optic-sat: 115%;
+  --optic-tint: 0%;
+  --optic-fill: 64%;
+  --optic-fill-hover: 76%;
+  --optic-fill-on: 80%;
+  --optic-edge: 60%;
+  --optic-highlight: 16%;
+  --optic-drop-y: 10px;
+  --optic-drop-blur: 30px;
+  --optic-drop-alpha: 35%;
+  --optic-stripe: 0px;
+}
+
+/* ui component: code.css */
+/* Dependencies: Code uses .wlg-label and .wlg-button from packages/ui/core.css. It has no rule inside .wlg-steps or tabs: the .wlg-steps rules live in design/patterns.css,
+   and '.wlg-tabs__panel .wlg-code{margin:0}' lives in components/tabs/tabs.css and depends on Code. */
+/* Code: the single copy of every Code rule (frame, bar, copy button, Highlight.js class -> --syntax-* mapping). The generator embeds it only when the page has a code block;
+   boards inline it through the ui-css build marker. Requires core.css tokens (--code, --line, --syntax-*, --mono) and the shared wlg-label and wlg-button rules of core.css. */
+/* Code block — always opaque */
+.wlg-code { position: relative; margin: var(--group-gap) 0; }
+.wlg-code pre { margin: 0; background: var(--code); border: 1px solid var(--line); border-radius: var(--radius-inner);
+  overflow: auto; padding: 0; font: .875rem/1.6 var(--mono); tab-size: 4; user-select: text;
+  direction: ltr; text-align: start; }   /* code is always left-to-right, even inside a dir=rtl page */
+.wlg-code pre code { display: block; min-width: max-content; padding: var(--surface-pad); font-family: var(--mono); }
+/* Syntax colours: Highlight.js classes -> the --syntax-* roles (design/system.md; mapping = pending/syntax-colours.md 1.4). Unlisted classes (tag, punctuation, subst, params,
+   variable, operator, formula) stay --ink. Bold only on keyword, section and strong. Diff: the leading +/- of addition/deletion is the non-colour cue. */
+.wlg-code .hljs-comment { color: var(--syntax-comment, var(--muted)); }
+.wlg-code :is(.hljs-keyword, .hljs-doctag, .hljs-bullet) { color: var(--syntax-keyword); }
+.wlg-code :is(.hljs-string, .hljs-quote, .hljs-regexp, .hljs-link, .hljs-code) { color: var(--syntax-string); }
+.wlg-code :is(.hljs-number, .hljs-literal, .hljs-symbol) { color: var(--syntax-number); }
+.wlg-code :is(.hljs-title, .hljs-section) { color: var(--syntax-function); }
+.wlg-code :is(.hljs-title.class_, .hljs-built_in, .hljs-type, .hljs-selector-id, .hljs-selector-class) { color: var(--syntax-type); }
+.wlg-code :is(.hljs-attr, .hljs-property, .hljs-attribute, .hljs-selector-attr, .hljs-selector-pseudo) { color: var(--syntax-property); }
+.wlg-code :is(.hljs-name, .hljs-meta, .hljs-selector-tag, .hljs-template-tag) { color: var(--syntax-tag); }
+.wlg-code .hljs-addition { color: var(--syntax-diff-add); }
+.wlg-code .hljs-deletion { color: var(--syntax-diff-del); }
+.wlg-code :is(.hljs-keyword, .hljs-section, .hljs-strong) { font-weight: 700; }
+.wlg-code .hljs-emphasis { font-style: italic; }
+.wlg-code__bar { display: flex; align-items: center; justify-content: space-between; gap: var(--pair-gap); margin-bottom: var(--space-2); }
+.wlg-code__copy { min-height: var(--target); order: 1; }
+.wlg-code__bar > .wlg-label:first-child { margin-right: auto; }
+.wlg-code__bar { justify-content: flex-end; }
+/* Copy needs JS (hidden is only set by JS; the class is added by it). */
+html:not(.wlg-js) .wlg-code__copy { display: none; }
+.doc-section{margin:var(--section-gap) 0}
+.doc-section>:is(h2,h3,h4){margin:0 0 var(--pair-gap);overflow-wrap:break-word}
+.doc-section>h4{font:600 var(--text-h4)/1.3 var(--serif)}
+.doc-section>h3{font-size:var(--text-h3)}
+.doc-p{margin:var(--pair-gap) 0;overflow-wrap:break-word}
+.doc-list{margin:var(--pair-gap) 0;padding-inline-start:1.5rem}
+.doc-list li{margin:var(--space-1) 0;overflow-wrap:break-word}
+.doc-code{font-family:var(--mono);font-size:.92em;padding:.1em .3em;border:1px solid var(--line);border-radius:.25em;background:var(--surface);overflow-wrap:break-word}
+.doc-link{color:inherit;overflow-wrap:break-word;text-underline-offset:.2em}
+/* ui component: diagram.css */
+/* Diagram: the single copy of every Diagram rule (frame, art, caption, text alternative). The generator embeds it only when the page has a Diagram; boards inline it through the ui-css build marker.
+   Requires core.css tokens and the wlg-label class from core.css. The drawing sits on --code like the board's hand-drawn figures: every stroke the diagram paints is --edge-strong, which is at
+   least 3:1 on --code in all 16 palettes (measured). The SVG carries width=<viewBox width> and no height, so it is never upscaled (max-width:100% shrinks it into a narrow column
+   and the viewBox keeps the aspect ratio). Edge animation (Mermaid animate) is switched off for prefers-reduced-motion. In forced-colors mode the browser forces the frame to Canvas but leaves SVG fill
+   and stroke alone (measured in emulation), which would put a light palette's dark ink on black: the frame is exempted (forced-color-adjust:none) so the drawing keeps its own contrast-checked pairs,
+   like an image; it does not use system colours (checked in emulation only, the user tests it by hand). */
+.wlg-figure{margin:0;display:grid;gap:var(--group-gap)}
+.wlg-figure__art{background:var(--code);border:1px solid var(--line);border-radius:var(--radius-inner);padding:var(--surface-pad)}
+.wlg-figure__art svg{display:block;max-width:100%;height:auto;margin-inline:auto}
+/* A hand-drawn SVG (viewBox only) fills the column up to 40rem; a GENERATED diagram carries width=<viewBox width> and is never scaled up past it (it only shrinks into a narrow column). */
+.wlg-figure__art svg:not([width]) { width: 100%; max-width: 40rem; }
+.wlg-figure figcaption{margin:0;color:var(--muted);font-size:.875rem}
+.wlg-figure__alt{margin:0;padding-left:1.25rem;display:grid;gap:var(--space-1)}
+.wlg-figure .wlg-label{margin:0}
+@media (prefers-reduced-motion:reduce){.wlg-figure__art svg *{animation:none!important}}
+@media (forced-colors:active){.wlg-figure__art{forced-color-adjust:none}}
+/* ui component: modal.css */
+/* Modal */
+.wlg-modal { width: min(33rem, calc(100% - 2 * var(--space-4))); color: var(--ink); padding: var(--dialog-pad); }
+/* A modal is centred in ITS OWN document viewport (the page, or the canvas iframe) and never moves any scroll position. .wlg-glass sets
+   position: relative, which would take the dialog out of the top-layer centring, so :modal restores fixed positioning; an oversized
+   dialog scrolls inside itself. Non-modal show() and plain native dialogs are untouched. */
+.wlg-modal:modal { position: fixed; inset: 0; margin: auto; max-width: calc(100% - 2 * var(--space-4)); max-height: calc(100% - 2 * var(--space-4));
+  overflow: auto; overscroll-behavior: contain; }
+/* --scrim is an opaque colour per palette; its 60% opacity is applied here, once (color-mix(): Chromium 111+, Safari 16.2+, Firefox 113+; where it is missing the backdrop is simply not dimmed, like the glass finish falls back). */
+.wlg-modal::backdrop { background: color-mix(in srgb, var(--scrim) 60%, transparent); }
+.wlg-modal > :first-child { margin-top: 0; }
+.wlg-modal > h2:first-of-type { padding-inline-end: var(--target); }
+/* Close icon: a dialog-method form, so it closes natively and the close event returns focus to the trigger. */
+.wlg-modal__close-form { position: absolute; top: var(--space-2); inset-inline-end: var(--space-2); margin: 0; }
+.wlg-modal__close { display: inline-flex; align-items: center; justify-content: center; min-width: var(--target); min-height: var(--target); padding: 0;
+  color: inherit; font: inherit; font-size: 1.5rem; line-height: 1; cursor: pointer; background: transparent; border: 1px solid transparent; border-radius: var(--radius-inner); }
+.wlg-modal__close:hover { background: var(--tint); border-color: var(--edge-strong); }
+.wlg-modal__actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--pair-gap); margin: var(--group-gap) 0 0; }
+html:not(.wlg-js) [data-wlg-modal-open] { display: none; }
+/* Layout glue of the generated document modal (the .modal-* hooks). The close icon sits in the canonical `wlg-modal__close-form` (absolute, top-right; rules above) and the canonical rule keeps the title clear of it
+   (`.wlg-modal > h2:first-of-type`), so nothing here positions the close control. */
+.modal-host{margin:var(--group-gap) 0}
+.modal-result{margin:var(--space-2) 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.modal-result:empty{display:none}
+.modal-title{margin:0 0 var(--group-gap);font-size:1.25rem;overflow-wrap:anywhere}
+.modal-label{display:block;margin:0 0 var(--space-1);font-weight:650;overflow-wrap:anywhere}
+.modal-input[aria-invalid="true"]{border-width:2px;border-color:var(--state-edge,var(--accent))}
+.modal-error{margin:var(--space-1) 0 0;font-weight:650}
+/* ui component: document.css */
+/* The page shell, decided from the "Document page" board (design/src/01-document-page.html): three zones, the same with or without a page index.
+   Index zone | centre column | a reserved zone that has no component yet. The reserved zone exists from 75rem up; below that its behaviour is not defined.
+   The centre column takes its width from the grid track, never from its content. */
+main { max-width: calc(var(--page-max) + 2 * var(--gutter)); margin: 0 auto; padding: var(--section-gap) var(--gutter); }
+.wlg-shell { container-type: inline-size; }
+.wlg-shell__grid { display: block; }
+.wlg-shell__body { min-width: 0; }
+@container (min-width: 46rem) {
+  .wlg-shell__grid { display: grid; gap: var(--space-4); align-items: start; grid-template-columns: 15rem minmax(0, 1fr); }
+}
+@media (min-width: 75rem) {
+  main { max-width: 100%; }
+  .wlg-shell__grid { grid-template-columns: minmax(14rem, 18rem) minmax(0, 3fr) minmax(0, 1fr); }
+  .wlg-shell__body { width: 100%; max-width: 64rem; margin-inline: auto; }
+}
+/* canonical design asset: glass-effects.css */
+/* Glass pointer response: portable and theme-independent. Add data-glass-fx to a FUNCTIONAL glass surface (controls, nav, dialog),
+   never to prose, code, tables, opaque result tiles or solid primary actions. Needs glass-effects.js for the moving highlight;
+   without JavaScript the same highlight shows at its default spot (top centre) while a fine pointer hovers. Uses --px/--py (the pointer,
+   in px from the surface's top-left). The light is the current --accent at low alpha (4.8% wide + 3.3% core, about 8% combined at the pointer, same colour in both layers),
+   never a palette fill or finish value, so ink stays readable. Without color-mix() it falls back to the earlier static white (and without light-dark() to its dark values). */
+[data-glass-fx]{isolation:isolate}
+[data-glass-fx]:not(dialog){position:relative}
+[data-glass-fx]::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity var(--duration-fast) var(--ease);--glx-wide:rgb(255 255 255/.045);--glx-core:rgb(255 255 255/.03);background:radial-gradient(circle 36px at var(--px,50%) var(--py,0%),var(--glx-core),transparent),radial-gradient(circle 140px at var(--px,50%) var(--py,0%),var(--glx-wide),transparent 85%)}
+@supports(color:light-dark(red,blue)){[data-glass-fx]::before{--glx-wide:light-dark(rgb(255 255 255/.34),rgb(255 255 255/.045));--glx-core:light-dark(rgb(255 255 255/.2),rgb(255 255 255/.03))}}
+@supports(color:color-mix(in srgb,red 5%,transparent)){[data-glass-fx]::before{--glx-wide:color-mix(in srgb,var(--accent,white) 4.8%,transparent);--glx-core:color-mix(in srgb,var(--accent,white) 3.3%,transparent)}}
+@media(hover:hover) and (pointer:fine){[data-glass-fx]:hover::before{opacity:1}}
+@media(prefers-reduced-motion:reduce){[data-glass-fx]::before{transition:none}}
+@media(prefers-reduced-transparency:reduce){[data-glass-fx]::before{content:none}}
+/* canonical design asset: theme-picker.css */
+/* Theme picker prototype: ONLY what the shared kit does not already provide. The button, glass surface, modal, note and code block are the
+   shared wlg-* components; the tokens of packages/ui/core.css supply every colour. Used by board 20 and generated with it by build.mjs; it carries no palette of its own:
+   each card is a label with its own data-theme / data-glass, so its colours are that palette's real tokens. */
+/* Only a document that has the picker reserves the scrollbar gutter (so opening the dialog, which hides the scrollbar, does not shift the page). The scroll lock itself
+   (overflow: hidden while ANY dialog is open) belongs to the shared dialog script, packages/ui/dialog.js; it is no longer a picker rule. */
+html:has(.tp-dialog) { scrollbar-gutter: stable; }
+
+/* Document header (the page header of every document board, generated by the theme-picker build marker). It floats like .wlg-pn (sticky). On scroll,
+   theme-picker.js sets [data-compact]: the bar shrinks to the width and left edge of .wlg-pn (measured, --tp-left / --tp-w) and a fixed height, and
+   stays ABOVE it: .wlg-pn sticks below it through --tp-offset (packages/ui/components/page-index/page-index.css). --tp-full-h keeps the flow height constant so the page does not jump.
+   Without JavaScript the bar is a plain in-flow title. Mobile placement is provisional (see design/system.md). */
+:root { --tp-compact-h: calc(var(--target) + 2 * var(--space-2) + 2px); --tp-offset: calc(var(--tp-compact-h) + 2 * var(--space-2)); }
+.tp-bar.wlg-glass { position: sticky; top: var(--space-2); z-index: var(--z-header); box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: var(--space-3);
+  width: min(calc(100% - 2 * var(--gutter, var(--space-4))), var(--page-max)); margin: var(--space-2) auto var(--space-4); padding: var(--space-2) var(--space-4); }
+html:not(.wlg-js) .tp-bar.wlg-glass { position: static; }
+.tp-bar__title { margin: 0; min-width: 0; font: 700 clamp(1.15rem, 3.5vw, 1.6rem)/1.2 var(--serif); overflow-wrap: anywhere; }
+.tp-bar__end { display: flex; align-items: center; gap: var(--space-3); flex: none; }
+.tp-status { margin: 0; color: var(--muted); font-size: .85rem; }
+.tp-trigger { display: inline-flex; align-items: center; justify-content: center; width: var(--target); padding: 0; border-radius: 50%; cursor: pointer; }
+.tp-trigger svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.tp-bar[data-compact] { width: var(--tp-w, 15rem); margin: var(--space-2) auto calc(var(--tp-full-h, 0px) - var(--tp-compact-h) + var(--space-4)) var(--tp-left, 0px);
+  height: var(--tp-compact-h); padding: 0 var(--space-2) 0 var(--space-3); }
+.tp-bar[data-compact] .tp-bar__title { font-size: 1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; overflow-wrap: normal; }
+.tp-bar[data-compact] .tp-bar__end { gap: 0; }
+.tp-bar[data-compact] .tp-status { display: none; }
+@media (max-width: 560px) {
+  .tp-bar .tp-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+/* Keyboard focus that scrolls into view must clear the floating header (sticky once JavaScript runs), at every width; on a narrow page also the stacked page index. */
+html.wlg-js .tp-bar ~ main :where(a, button, input, select, textarea, summary, [tabindex]):not(.wlg-pn *, dialog *) { scroll-margin-top: calc(var(--tp-offset) + var(--space-2)); }
+@media (max-width: 48rem) {
+  html.wlg-js .tp-bar ~ main :where(a, button, input, select, textarea, summary, [tabindex]):not(.wlg-pn *, dialog *) { scroll-margin-top: calc(var(--tp-offset) + var(--target) + var(--space-6)); }
+}
+
+/* A scene behind glass so a finish is visible; fixed colours, because the finish is judged against the same picture in every palette. */
+.tp-scene { --scene-bg: #1d1a3a; --scene-1: #e0a04a; --scene-2: #3fb5aa; --scene-3: #8f6be8; --scene-grid: rgb(0 0 0 / .35);
+  position: relative; isolation: isolate; overflow: hidden; background: var(--scene-bg); }
+.tp-scene::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: repeating-linear-gradient(90deg, var(--scene-grid) 0 1px, transparent 1px 12px), radial-gradient(circle at 82% 38%, var(--scene-1) 0 22px, transparent 23px), linear-gradient(115deg, transparent 0 36%, var(--scene-2) 36% 46%, transparent 46% 58%, var(--scene-3) 58% 70%, transparent 70%); }
+.tp-field { display: flex; flex-wrap: wrap; gap: var(--space-3); border: 1px solid var(--line); border-radius: var(--radius-outer); padding: var(--space-6) var(--space-4); }
+
+/* Dialog: a bounded flex column on top of the shared .wlg-modal. Only the body scrolls, so the title, the close icon and the actions stay reachable at any viewport size. */
+.wlg-modal.tp-dialog:modal { width: min(46rem, calc(100% - 1rem)); max-width: none; max-height: calc(100% - 1rem); padding: 0; overflow: hidden; }
+.tp-dialog[open] { display: flex; flex-direction: column; }
+.tp-title { flex: none; margin: 0; padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--line); font: 700 1.2rem/1.2 var(--serif); }
+.tp-body { flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: var(--space-4); }
+.wlg-modal__actions.tp-actions { flex: none; align-items: center; margin: 0; padding: var(--space-3) var(--space-4); border-top: 1px solid var(--line); background: var(--surface); }
+.tp-note { flex: 1 1 10rem; margin: 0 auto 0 0; color: var(--muted); font-size: .85rem; }
+.tp-fieldset { margin: 0 0 var(--space-6); padding: 0; border: 0; min-width: 0; }
+.tp-fieldset legend { padding: 0; margin-bottom: var(--space-2); font: 700 1rem/1.3 var(--serif); }
+.tp-group { margin: var(--space-3) 0 var(--space-2); color: var(--muted); font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; }
+.tp-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 8.5rem), 1fr)); gap: var(--space-2); }
+
+/* Palette card and finish card: the whole label is the radio target (the native input is stretched over it, so keyboard, focus and checked state stay native). */
+.tp-card, .tp-finish { position: relative; display: grid; gap: var(--space-2); align-content: start; min-width: 0; min-height: var(--target); padding: var(--space-2);
+  border: 1px solid var(--line); border-radius: var(--radius-inner); background: var(--paper); color: var(--ink); cursor: pointer; }
+.tp-card input, .tp-finish input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.tp-sw { display: flex; height: 1.4rem; border: 1px solid var(--glass-edge); border-radius: 8px; overflow: hidden; }
+.tp-sw i { flex: 1; }
+.tp-name, .tp-finish .tp-label { font-size: .85rem; line-height: 1.25; font-weight: 600; }
+.tp-aa { color: var(--accent); font-family: var(--serif); font-weight: 700; margin-right: 2px; }
+.tp-card:has(:checked), .tp-finish:has(:checked) { border-color: var(--state-edge, var(--accent)); box-shadow: inset 0 0 0 2px var(--state-edge, var(--accent)); }
+.tp-card:has(:checked)::after { content: ""; position: absolute; top: calc(var(--space-2) + 2px); right: calc(var(--space-2) + 2px); width: .9rem; height: .9rem; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 2px var(--paper); }
+.tp-card:has(:focus-visible), .tp-finish:has(:focus-visible) { outline: var(--ring-width) solid var(--state-edge, var(--accent)); outline-offset: var(--ring-offset); }
+.tp-finishes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: var(--space-2); }
+.tp-finish-scene { display: grid; place-items: center; height: 3.5rem; border-radius: 12px; }
+.tp-chip { padding: var(--space-1) var(--space-3); border: 1px solid var(--finish-edge); border-radius: var(--radius-pill); font-size: .8rem; color: var(--ink); }
+
+/* Compact phone layout: tighter paddings, two palette cards per row, actions share the width. */
+@media (max-width: 480px) {
+  .tp-title, .wlg-modal__actions.tp-actions { padding: var(--space-2) var(--space-3); }
+  .tp-body { padding: var(--space-3); }
+  .tp-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tp-actions .wlg-button { flex: 1 1 auto; }
+}
+html:not(.wlg-js) .tp-trigger{display:none}
+</style>
+</head>
+<body class="wlg-page">
+<header class="tp-bar wlg-glass" data-glass-fx>
+<p class="tp-bar__title">Theme picker</p>
+<div class="tp-bar__end">
+<p class="tp-status" role="status" data-tp-applied>Graphite Mono · Tinted Separation</p>
+<button type="button" id="theme-open" class="wlg-button wlg-glass tp-trigger" data-glass-fx data-wlg-modal-open="theme-dialog" aria-haspopup="dialog" aria-label="Change theme" title="Change theme"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-.9 2-1.8 0-1.2-1-1.6-1-2.7 0-.9.7-1.5 1.6-1.5H17a4 4 0 0 0 4-4c0-4.4-4-8-9-8Z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="14.5" cy="7" r="1"/></svg></button>
+</div>
+</header>
+<dialog id="theme-dialog" class="wlg-modal wlg-glass tp-dialog" data-glass-fx data-theme-picker aria-labelledby="theme-dialog-h">
+<form method="dialog" class="wlg-modal__close-form"><button class="wlg-modal__close" aria-label="Close dialog"><span aria-hidden="true">×</span></button></form>
+<h2 id="theme-dialog-h" class="tp-title">Theme</h2>
+<div class="tp-body">
+<fieldset class="tp-fieldset"><legend>Palette</legend>
+<p class="tp-group">Dark</p>
+<div class="tp-cards">
+<label class="tp-card" data-theme="graphite-mono"><input type="radio" name="theme" value="graphite-mono" checked><span class="tp-sw" aria-hidden="true"><i style="background:var(--surface)"></i><i style="background:var(--tint)"></i><i style="background:var(--accent)"></i><i style="background:var(--palette-mark-1)"></i><i style="background:var(--palette-mark-2)"></i><i style="background:var(--palette-mark-3)"></i></span><span class="tp-name"><span class="tp-aa" aria-hidden="true">Aa</span> <span class="tp-label">Graphite Mono</span></span></label>
+<label class="tp-card" data-theme="violet-haven"><input type="radio" name="theme" value="violet-haven"><span class="tp-sw" aria-hidden="true"><i style="background:var(--surface)"></i><i style="background:var(--tint)"></i><i style="background:var(--accent)"></i><i style="background:var(--palette-mark-1)"></i><i style="background:var(--palette-mark-2)"></i><i style="background:var(--palette-mark-3)"></i></span><span class="tp-name"><span class="tp-aa" aria-hidden="true">Aa</span> <span class="tp-label">Violet Haven</span></span></label>
+<label class="tp-card" data-theme="petrol-brass"><input type="radio" name="theme" value="petrol-brass"><span class="tp-sw" aria-hidden="true"><i style="background:var(--surface)"></i><i style="background:var(--tint)"></i><i style="background:var(--accent)"></i><i style="background:var(--palette-mark-1)"></i><i style="background:var(--palette-mark-2)"></i><i style="background:var(--palette-mark-3)"></i></span><span class="tp-name"><span class="tp-aa" aria-hidden="true">Aa</span> <span class="tp-label">Petrol &amp; Brass</span></span></label>
+<label class="tp-card" data-theme="dusk-horizon"><input type="radio" name="theme" value="dusk-horizon"><span class="tp-sw" aria-hidden="true"><i style="background:var(--surface)"></i><i style="background:var(--tint)"></i><i style="background:var(--accent)"></i><i style="background:var(--palette-mark-1)"></i><i style="background:var(--palette-mark-2)"></i><i style="background:var(--palette-mark-3)"></i></span><span class="tp-name"><span class="tp-aa" aria-hidden="true">Aa</span> <span class="tp-label">Dusk Horizon</span></span></label>
+<label class="tp-card" data-theme="court-navy"><input type="radio" name="theme" value="court-navy"><span class="tp-sw" aria-hidden="true"><i style="background:var(--surface)"></i><i style="background:var(--tint)"></i><i style="background:var(--accent)"></i><i style="background:var(--palette-mark-1)"></i><i style="background:var(--palette-mark-2)"></i><i style="background:var(--palette-mark-3)"></i></span><span class="tp-name"><span class="tp-aa" aria-hidden="true">Aa</span> <span class="tp-label">Court Navy</span></span></label>
+<label class="tp-card" data-theme="ember-copper"><input type="radio" name="theme" value="ember-copper"><span class="tp-sw" aria-hidden="true"><i style="background:var(--surface)"></i><i style="background:var(--tint)"></i><i style="background:var(--accent)"></i><i style="background:var(--palette-mark-1)"></i><i style="background:var(--palette-mark-2)"></i><i style="background:var(--palette-mark-3)"></i></span><span class="tp-name"><span class="tp-aa" aria-hidden="true">Aa</span> <span class="tp-label">Ember Copper</span></span></label>
+<label class="tp-card" data-theme="glacial-cyan"><input type="radio" name="theme" value="glacial-cyan"><span class="tp-sw" aria-hidden="true"><i style="background:var(--surface)"></i><i style="background:var(--tint)"></i><i style="background:var(--accent)"></i><i style="background:var(--palette-mark-1)"></i><i style="background:var(--palette-mark-2)"></i><i style="background:var(--palette-mark-3)"></i></span><span class="tp-name"><span class="tp-aa" aria-hidden="true">Aa</span> <span class="tp-label">Glacial Cyan</span></span></label>
+<label class="tp-card" data-theme="neon-district"><input type="radio" name="theme" value="neon-district"><span class="tp-sw" aria-hidden="true"><i style="background:var(--surface)"></i><i style="background:var(--tint)"></i><i style="background:var(--accent)"></i><i style="background:var(--palette-mark-1)"></i><i style="background:var(--palette-mark-2)"></i><i style="background:var(--palette-mark-3)"></i></span><span class="tp-name"><span class="tp-aa" aria-hidden="true">Aa</span> <span class="tp-label">Neon District</span></span></label>
+<label class="tp-card" data-theme="gilded-olive"><input type="radio" name="theme" value="gilded-olive"><span class="tp-sw" aria-hidden="true"><i style="background:var(--surface)"></i><i style="background:var(--tint)"></i><i style="background:var(--accent)"></i><i style="background:var(--palette-mark-1)"></i><i style="background:var(--palette-mark-2)"></i><i style="background:var(--palette-mark-3)"></i></span><span class="tp-name"><span class="tp-aa" aria-hidden="true">Aa</span> <span class="tp-label">Gilded Olive</span></span></label>
+<label class="tp-card" data-theme="crimson-red"><input type="radio" name="theme" value="crimson-red"><span class="tp-sw" aria-hidden="true"><i style="background:var(--surface)"></i><i style="background:var(--tint)"></i><i style="background:var(--accent)"></i><i style="background:var(--palette-mark-1)"></i><i style="background:var(--palette-mark-2)"></i><i style="background:var(--palette-mark-3)"></i></span><span class="tp-name"><span class="tp-aa" aria-hidden="true">Aa</span> <span class="tp-label">Crimson Night</span></span></label>
+<label class="tp-card" data-theme="peach-orchid-night"><input type="radio" name="theme" value="peach-orchid-night"><span class="tp-sw" aria-hidden="true"><i style="background:var(--surface)"></i><i style="background:var(--tint)"></i><i style="background:var(--accent)"></i><i style="background:var(--palette-mark-1)"></i><i style="background:var(--palette-mark-2)"></i><i style="background:var(--palette-mark-3)"></i></span><span class="tp-name"><span class="tp-aa" aria-hidden="true">Aa</span> <span class="tp-label">Peach Orchid Night</span></span></label>
+</div>
+<p class="tp-group">Light</p>
+<div class="tp-cards">
+<label class="tp-card" data-theme="rose-cream"><input type="radio" name="theme" value="rose-cream"><span class="tp-sw" aria-hidden="true"><i style="background:var(--surface)"></i><i style="background:var(--tint)"></i><i style="background:var(--accent)"></i><i style="background:var(--palette-mark-1)"></i><i style="background:var(--palette-mark-2)"></i><i style="background:var(--palette-mark-3)"></i></span><span class="tp-name"><span class="tp-aa" aria-hidden="true">Aa</span> <span class="tp-label">Rose Cream</span></span></label>
+<label class="tp-card" data-theme="mint-meadow"><input type="radio" name="theme" value="mint-meadow"><span class="tp-sw" aria-hidden="true"><i style="background:var(--surface)"></i><i style="background:var(--tint)"></i><i style="background:var(--accent)"></i><i style="background:var(--palette-mark-1)"></i><i style="background:var(--palette-mark-2)"></i><i style="background:var(--palette-mark-3)"></i></span><span class="tp-name"><span class="tp-aa" aria-hidden="true">Aa</span> <span class="tp-label">Mint Meadow</span></span></label>
+<label class="tp-card" data-theme="cherry-pink"><input type="radio" name="theme" value="cherry-pink"><span class="tp-sw" aria-hidden="true"><i style="background:var(--surface)"></i><i style="background:var(--tint)"></i><i style="background:var(--accent)"></i><i style="background:var(--palette-mark-1)"></i><i style="background:var(--palette-mark-2)"></i><i style="background:var(--palette-mark-3)"></i></span><span class="tp-name"><span class="tp-aa" aria-hidden="true">Aa</span> <span class="tp-label">Cherry Pop</span></span></label>
+<label class="tp-card" data-theme="polar-navy"><input type="radio" name="theme" value="polar-navy"><span class="tp-sw" aria-hidden="true"><i style="background:var(--surface)"></i><i style="background:var(--tint)"></i><i style="background:var(--accent)"></i><i style="background:var(--palette-mark-1)"></i><i style="background:var(--palette-mark-2)"></i><i style="background:var(--palette-mark-3)"></i></span><span class="tp-name"><span class="tp-aa" aria-hidden="true">Aa</span> <span class="tp-label">Polar Navy</span></span></label>
+<label class="tp-card" data-theme="peach-orchid"><input type="radio" name="theme" value="peach-orchid"><span class="tp-sw" aria-hidden="true"><i style="background:var(--surface)"></i><i style="background:var(--tint)"></i><i style="background:var(--accent)"></i><i style="background:var(--palette-mark-1)"></i><i style="background:var(--palette-mark-2)"></i><i style="background:var(--palette-mark-3)"></i></span><span class="tp-name"><span class="tp-aa" aria-hidden="true">Aa</span> <span class="tp-label">Peach Orchid</span></span></label>
+</div>
+</fieldset>
+<fieldset class="tp-fieldset"><legend>Glass finish</legend>
+<div class="tp-finishes">
+<label class="tp-finish" data-glass="tinted-separation"><input type="radio" name="glass" value="tinted-separation" checked><span class="tp-finish-scene tp-scene"><span class="tp-chip wlg-glass" data-glass-fx>Glass</span></span><span class="tp-label">Tinted Separation</span></label>
+<label class="tp-finish" data-glass="frosted-diffusion"><input type="radio" name="glass" value="frosted-diffusion"><span class="tp-finish-scene tp-scene"><span class="tp-chip wlg-glass" data-glass-fx>Glass</span></span><span class="tp-label">Frosted Diffusion</span></label>
+</div>
+</fieldset>
+</div>
+<form method="dialog" class="wlg-modal__actions tp-actions"><p class="tp-note" role="status" data-tp-note></p><button class="wlg-button" value="cancel">Cancel</button><button class="wlg-button wlg-button--primary" value="confirm">Confirm</button></form>
+</dialog>
+<main>
+<header class="hero"><h1>Theme picker</h1></header>
+<div class="wlg-shell"><div class="wlg-shell__grid">
+<div class="wlg-shell__slot"></div>
+<div class="wlg-shell__body">
+<section class="doc-section" aria-labelledby="what-it-is-for"><h2 id="what-it-is-for">What it is for</h2>
+<p class="doc-p">The theme picker lets the reader switch palette. It is enabled by a manifest field, not by a component file, and adds a page header with a theme dialog.</p>
+<ul class="doc-list"><li>Set &quot;themePicker&quot;: true in page.json.</li><li>The dialog offers palette and glass finish, with preview, Confirm and Cancel.</li></ul>
+</section>
+<section class="doc-section" aria-labelledby="from-input-to-output"><h2 id="from-input-to-output">From input to output</h2>
+<figure class="wlg-figure" data-wlg-diagram-hash="2a2f130181d1a8b7d167e848ddd5daecd3d5882619ae4baef762250c507265dc" data-wlg-svg-digest="d769eddd2017a8918423282dd509dff698f76d35ce3279fead094f13cbf4cdf0"><div class="wlg-figure__art"><svg id="wlg-diagram-1" class="flowchart" viewBox="0 0 1167.46875 212.8000030517578" width="1168" role="img" aria-labelledby="diagram-1-caption"><style>#wlg-diagram-1{font-family:sans-serif;font-size:16px;fill:var(--ink, #f2f2f2);}@keyframes wlg-diagram-1-edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes wlg-diagram-1-dash{to{stroke-dashoffset:0;}}#wlg-diagram-1 .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:wlg-diagram-1-dash 50s linear infinite;stroke-linecap:round;}#wlg-diagram-1 .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:wlg-diagram-1-dash 20s linear infinite;stroke-linecap:round;}#wlg-diagram-1 .error-icon{fill:var(--tint, #303030);}#wlg-diagram-1 .error-text{fill:var(--ink, #f2f2f2);stroke:var(--ink, #f2f2f2);}#wlg-diagram-1 .edge-thickness-normal{stroke-width:1px;}#wlg-diagram-1 .edge-thickness-thick{stroke-width:3.5px;}#wlg-diagram-1 .edge-pattern-solid{stroke-dasharray:0;}#wlg-diagram-1 .edge-thickness-invisible{stroke-width:0;fill:none;}#wlg-diagram-1 .edge-pattern-dashed{stroke-dasharray:3;}#wlg-diagram-1 .edge-pattern-dotted{stroke-dasharray:2;}#wlg-diagram-1 .marker{fill:var(--edge-strong, #7e7e7e);stroke:var(--edge-strong, #7e7e7e);}#wlg-diagram-1 .marker.cross{stroke:var(--edge-strong, #7e7e7e);}#wlg-diagram-1 svg{font-family:sans-serif;font-size:16px;}#wlg-diagram-1 .label{font-family:sans-serif;color:var(--ink, #f2f2f2);}#wlg-diagram-1 .cluster-label text{fill:var(--ink, #f2f2f2);}#wlg-diagram-1 .label text{fill:var(--ink, #f2f2f2);color:var(--ink, #f2f2f2);}#wlg-diagram-1 .node rect,#wlg-diagram-1 .node circle,#wlg-diagram-1 .node ellipse,#wlg-diagram-1 .node polygon,#wlg-diagram-1 .node path{fill:var(--surface, #1e1e1e);stroke:var(--edge-strong, #7e7e7e);stroke-width:1px;}#wlg-diagram-1 .rough-node .label text,#wlg-diagram-1 .node .label text{text-anchor:middle;}#wlg-diagram-1 .rough-node .label,#wlg-diagram-1 .node .label{text-align:center;}#wlg-diagram-1 .node.clickable{cursor:pointer;}#wlg-diagram-1 .root .anchor path{fill:var(--edge-strong, #7e7e7e)!important;stroke-width:0;stroke:var(--edge-strong, #7e7e7e);}#wlg-diagram-1 .arrowheadPath{fill:var(--edge-strong, #7e7e7e);}#wlg-diagram-1 .edgePaths .path{stroke:var(--edge-strong, #7e7e7e);stroke-width:1px;}#wlg-diagram-1 .flowchart-link{stroke:var(--edge-strong, #7e7e7e);fill:none;}#wlg-diagram-1 .edgeLabel{background-color:var(--code, #0b0b0b);text-align:center;}#wlg-diagram-1 .edgeLabel rect{opacity:0.5;background-color:var(--code, #0b0b0b);fill:var(--code, #0b0b0b);}#wlg-diagram-1 .cluster rect{fill:var(--tint, #303030);stroke:var(--edge-strong, #7e7e7e);stroke-width:1px;}#wlg-diagram-1 .cluster text{fill:var(--ink, #f2f2f2);}#wlg-diagram-1 .node .collapsed-indicator{fill:var(--edge-strong, #7e7e7e);stroke:none;opacity:0.6;}#wlg-diagram-1 .node .collapsed-separator{stroke:var(--edge-strong, #7e7e7e);stroke-width:0.75px;}#wlg-diagram-1 .flowchartTitleText{text-anchor:middle;font-size:18px;fill:var(--ink, #f2f2f2);}#wlg-diagram-1 rect.text{fill:none;stroke-width:0;}#wlg-diagram-1 .node .neo-node{stroke:var(--edge-strong, #7e7e7e);}</style><g><marker id="wlg-diagram-1_flowchart-v2-pointEnd" class="marker flowchart-v2" viewBox="0 0 10 10" refX="5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" class="arrowMarkerPath" style="stroke-width:1;stroke-dasharray:1, 0;"/></marker><marker id="wlg-diagram-1_flowchart-v2-pointStart" class="marker flowchart-v2" viewBox="0 0 10 10" refX="4.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 5 L 10 10 L 10 0 z" class="arrowMarkerPath" style="stroke-width:1;stroke-dasharray:1, 0;"/></marker><marker id="wlg-diagram-1_flowchart-v2-pointEnd-margin" class="marker flowchart-v2" viewBox="0 0 11.5 14" refX="11.5" refY="7" markerUnits="userSpaceOnUse" markerWidth="10.5" markerHeight="14" orient="auto"><path d="M 0 0 L 11.5 7 L 0 14 z" class="arrowMarkerPath" style="stroke-width:0;stroke-dasharray:1, 0;"/></marker><marker id="wlg-diagram-1_flowchart-v2-pointStart-margin" class="marker flowchart-v2" viewBox="0 0 11.5 14" refX="1" refY="7" markerUnits="userSpaceOnUse" markerWidth="11.5" markerHeight="14" orient="auto"><polygon points="0,7 11.5,14 11.5,0" class="arrowMarkerPath" style="stroke-width:0;stroke-dasharray:1, 0;"/></marker><marker id="wlg-diagram-1_flowchart-v2-circleEnd" class="marker flowchart-v2" viewBox="0 0 10 10" refX="11" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width:1;stroke-dasharray:1, 0;"/></marker><marker id="wlg-diagram-1_flowchart-v2-circleStart" class="marker flowchart-v2" viewBox="0 0 10 10" refX="-1" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width:1;stroke-dasharray:1, 0;"/></marker><marker id="wlg-diagram-1_flowchart-v2-circleEnd-margin" class="marker flowchart-v2" viewBox="0 0 10 10" refY="5" refX="12.25" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width:0;stroke-dasharray:1, 0;"/></marker><marker id="wlg-diagram-1_flowchart-v2-circleStart-margin" class="marker flowchart-v2" viewBox="0 0 10 10" refX="-2" refY="5" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width:0;stroke-dasharray:1, 0;"/></marker><marker id="wlg-diagram-1_flowchart-v2-crossEnd" class="marker cross flowchart-v2" viewBox="0 0 11 11" refX="12" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width:2;stroke-dasharray:1, 0;"/></marker><marker id="wlg-diagram-1_flowchart-v2-crossStart" class="marker cross flowchart-v2" viewBox="0 0 11 11" refX="-1" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width:2;stroke-dasharray:1, 0;"/></marker><marker id="wlg-diagram-1_flowchart-v2-crossEnd-margin" class="marker cross flowchart-v2" viewBox="0 0 15 15" refX="17.7" refY="7.5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 1,1 L 14,14 M 1,14 L 14,1" class="arrowMarkerPath" style="stroke-width:2.5;"/></marker><marker id="wlg-diagram-1_flowchart-v2-crossStart-margin" class="marker cross flowchart-v2" viewBox="0 0 15 15" refX="-3.5" refY="7.5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 1,1 L 14,14 M 1,14 L 14,1" class="arrowMarkerPath" style="stroke-width:2.5;stroke-dasharray:1, 0;"/></marker><g class="root"><g class="clusters"/><g class="edgePaths"><path d="M188,95.55L192.167,95.55C196.333,95.55,204.667,95.55,212.333,95.55C220,95.55,227,95.55,230.5,95.55L234,95.55" id="wlg-diagram-1-L_A_B_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="" data-edge="true" data-et="edge" data-id="L_A_B_0" data-points="W3sieCI6MTg4LCJ5Ijo5NS41NDk5OTczMjk3MTE5MX0seyJ4IjoyMTMsInkiOjk1LjU0OTk5NzMyOTcxMTkxfSx7IngiOjIzOCwieSI6OTUuNTQ5OTk3MzI5NzExOTF9XQ==" data-look="classic" marker-end="url(#wlg-diagram-1_flowchart-v2-pointEnd)"/><path d="M418,95.55L422.167,95.55C426.333,95.55,434.667,95.55,442.333,95.55C450,95.55,457,95.55,460.5,95.55L464,95.55" id="wlg-diagram-1-L_B_C_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="" data-edge="true" data-et="edge" data-id="L_B_C_0" data-points="W3sieCI6NDE4LCJ5Ijo5NS41NDk5OTczMjk3MTE5MX0seyJ4Ijo0NDMsInkiOjk1LjU0OTk5NzMyOTcxMTkxfSx7IngiOjQ2OCwieSI6OTUuNTQ5OTk3MzI5NzExOTF9XQ==" data-look="classic" marker-end="url(#wlg-diagram-1_flowchart-v2-pointEnd)"/><path d="M648,95.55L652.167,95.55C656.333,95.55,664.667,95.55,672.333,95.55C680,95.55,687,95.55,690.5,95.55L694,95.55" id="wlg-diagram-1-L_C_D_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="" data-edge="true" data-et="edge" data-id="L_C_D_0" data-points="W3sieCI6NjQ4LCJ5Ijo5NS41NDk5OTczMjk3MTE5MX0seyJ4Ijo2NzMsInkiOjk1LjU0OTk5NzMyOTcxMTkxfSx7IngiOjY5OCwieSI6OTUuNTQ5OTk3MzI5NzExOTF9XQ==" data-look="classic" marker-end="url(#wlg-diagram-1_flowchart-v2-pointEnd)"/><path d="M839.55,70.1L853.331,64.058C867.111,58.017,894.673,45.933,917.33,40.811C939.986,35.689,957.738,37.527,966.614,38.447L975.49,39.366" id="wlg-diagram-1-L_D_E_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="" data-edge="true" data-et="edge" data-id="L_D_E_0" data-points="W3sieCI6ODM5LjU1MDAyNDI1NTY3NzgsInkiOjcwLjEwMDAyMTU4NTM4OTc1fSx7IngiOjkyMi4yMzQzNzUsInkiOjMzLjg0OTk5ODQ3NDEyMTA5NH0seyJ4Ijo5NzkuNDY4NzUsInkiOjM5Ljc3ODEyNjQ1ODgzOTM0fV0=" data-look="classic" marker-end="url(#wlg-diagram-1_flowchart-v2-pointEnd)"/><path d="M979.469,77.494L969.93,80.503C960.391,83.512,941.313,89.531,922.901,92.541C904.49,95.55,886.745,95.55,877.872,95.55L869,95.55" id="wlg-diagram-1-L_E_D_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="" data-edge="true" data-et="edge" data-id="L_E_D_0" data-points="W3sieCI6OTc5LjQ2ODc1LCJ5Ijo3Ny40OTM1MDMwMjc2ODE4N30seyJ4Ijo5MjIuMjM0Mzc1LCJ5Ijo5NS41NDk5OTczMjk3MTE5MX0seyJ4Ijo4NjUsInkiOjk1LjU0OTk5NzMyOTcxMTkxfV0=" data-look="classic" marker-end="url(#wlg-diagram-1_flowchart-v2-pointEnd)"/><path d="M835.483,125.067L849.942,132.972C864.4,140.878,893.317,156.689,916.648,164.594C939.979,172.5,957.724,172.5,966.596,172.5L975.469,172.5" id="wlg-diagram-1-L_D_F_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="" data-edge="true" data-et="edge" data-id="L_D_F_0" data-points="W3sieCI6ODM1LjQ4MzI5NzQ4ODc1NjMsInkiOjEyNS4wNjY2OTk4NDA5NTU2NH0seyJ4Ijo5MjIuMjM0Mzc1LCJ5IjoxNzIuNDk5OTk2MTg1MzAyNzN9LHsieCI6OTc5LjQ2ODc1LCJ5IjoxNzIuNDk5OTk2MTg1MzAyNzN9XQ==" data-look="classic" marker-end="url(#wlg-diagram-1_flowchart-v2-pointEnd)"/></g><g class="edgeLabels"><g class="edgeLabel"><g class="label" data-id="L_A_B_0" transform="translate(0, 0)"><text y="-10.1" text-anchor="middle"><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em" text-anchor="middle"/></text></g></g><g><rect class="background" style="stroke:none;"/></g><g class="edgeLabel"><g class="label" data-id="L_B_C_0" transform="translate(0, 0)"><text y="-10.1" text-anchor="middle"><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em" text-anchor="middle"/></text></g></g><g><rect class="background" style="stroke:none;"/></g><g class="edgeLabel"><g class="label" data-id="L_C_D_0" transform="translate(0, 0)"><text y="-10.1" text-anchor="middle"><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em" text-anchor="middle"/></text></g></g><g><rect class="background" style="stroke:none;"/></g><g class="edgeLabel" transform="translate(909.509385, 39.428818474121094)"><g class="label" data-id="L_D_E_0" transform="translate(-0.33203125, -10.5)"><g><rect class="background" style="" x="-19.78125" y="0" width="40.2265625" height="21"/><text y="-10.1" text-anchor="middle" style=""><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em" text-anchor="middle"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">Error</tspan></tspan></text></g></g></g><g class="edgeLabel"><g class="label" data-id="L_E_D_0" transform="translate(0, 0)"><text y="-10.1" text-anchor="middle"><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em" text-anchor="middle"/></text></g></g><g><rect class="background" style="stroke:none;"/></g><g class="edgeLabel" transform="translate(907.476025, 164.43050618530273)"><g class="label" data-id="L_D_F_0" transform="translate(0, -10.5)"><g><rect class="background" style="" x="-32.234375" y="0" width="64.46875" height="21"/><text y="-10.1" text-anchor="middle" style=""><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em" text-anchor="middle"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">Success</tspan></tspan></text></g></g></g></g><g class="nodes"><g class="node default" id="wlg-diagram-1-flowchart-A-0" data-look="classic" transform="translate(98, 95.54999732971191)"><rect class="basic label-container" style="" x="-90" y="-23.5" width="180" height="47"/><g class="label" style="" transform="translate(0, -8.5)"><rect/><g><rect class="background" style="stroke:none;"/><text y="-10.1" style=""><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">Request</tspan></tspan></text></g></g></g><g class="node default" id="wlg-diagram-1-flowchart-B-1" data-look="classic" transform="translate(328, 95.54999732971191)"><rect class="basic label-container" style="" x="-90" y="-32.29999923706055" width="180" height="64.5999984741211"/><g class="label" style="" transform="translate(0, -17.299999237060547)"><rect/><g><rect class="background" style="stroke:none;"/><text y="-10.1" style=""><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">Agent</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> reads</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> the</tspan></tspan><tspan class="text-outer-tspan row" x="0" y="1em" dy="1.1em"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">skill</tspan></tspan></text></g></g></g><g class="node default" id="wlg-diagram-1-flowchart-C-3" data-look="classic" transform="translate(558, 95.54999732971191)"><rect class="basic label-container" style="" x="-90" y="-41.099998474121094" width="180" height="82.19999694824219"/><g class="label" style="" transform="translate(0, -26.099998474121094)"><rect/><g><rect class="background" style="stroke:none;"/><text y="-10.1" style=""><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">Write</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> page.json</tspan></tspan><tspan class="text-outer-tspan row" x="0" y="1em" dy="1.1em"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">and</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> component</tspan></tspan><tspan class="text-outer-tspan row" x="0" y="2.1em" dy="1.1em"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">files</tspan></tspan></text></g></g></g><g class="node default" id="wlg-diagram-1-flowchart-D-5" data-look="classic" transform="translate(781.5, 95.54999732971191)"><polygon points="83.5,0 167,-83.5 83.5,-167 0,-83.5" class="label-container" transform="translate(-83, 83.5)"/><g class="label" style="" transform="translate(0, -8.5)"><rect/><g><rect class="background" style="stroke:none;"/><text y="-10.1" style=""><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">CLI</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> validates</tspan></tspan></text></g></g></g><g class="node default" id="wlg-diagram-1-flowchart-E-7" data-look="classic" transform="translate(1069.46875, 49.099998474121094)"><rect class="basic label-container" style="" x="-90" y="-41.099998474121094" width="180" height="82.19999694824219"/><g class="label" style="" transform="translate(0, -26.099998474121094)"><rect/><g><rect class="background" style="stroke:none;"/><text y="-10.1" style=""><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">Fix</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> the</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> JSON</tspan></tspan><tspan class="text-outer-tspan row" x="0" y="1em" dy="1.1em"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">and</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> generate</tspan></tspan><tspan class="text-outer-tspan row" x="0" y="2.1em" dy="1.1em"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">again</tspan></tspan></text></g></g></g><g class="node default" id="wlg-diagram-1-flowchart-F-11" data-look="classic" transform="translate(1069.46875, 172.49999618530273)"><rect class="basic label-container" style="" x="-90" y="-32.29999923706055" width="180" height="64.5999984741211"/><g class="label" style="" transform="translate(0, -17.299999237060547)"><rect/><g><rect class="background" style="stroke:none;"/><text y="-10.1" style=""><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">Standalone</tspan></tspan><tspan class="text-outer-tspan row" x="0" y="1em" dy="1.1em"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">HTML</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> page</tspan></tspan></text></g></g></g></g></g></g></svg></div><figcaption id="diagram-1-caption">Flow for the theme-picker example</figcaption><p class="wlg-label" id="diagram-1-text-label">Text alternative</p><ol class="wlg-figure__alt" id="diagram-1-text" aria-labelledby="diagram-1-text-label"><li>A request arrives.</li><li>The agent reads the skill.</li><li>The agent writes page.json and the component files.</li><li>The CLI validates the input.</li><li>If there is an error, the JSON is fixed and generation runs again, then the CLI validates again.</li><li>On success, a standalone HTML page is written.</li></ol></figure>
+</section>
+<section class="doc-section" aria-labelledby="live-instance"><h2 id="live-instance">Live instance</h2>
+<p class="doc-p">This page has the picker enabled: open it from the page header. The dialog is the live instance.</p>
+</section>
+<section class="doc-section" aria-labelledby="minimum-input"><h2 id="minimum-input">Minimum input</h2>
+<p class="doc-p">These files are enough to generate the page. Put them in one directory.</p>
+<p class="doc-p"><code class="doc-code">page.<wbr>json</code></p>
+<div class="wlg-code"><div class="wlg-code__bar"><span class="wlg-label">JSON</span><button type="button" class="wlg-button wlg-code__copy" data-wlg-copy="#wlg-code-2" aria-label="Copy JSON">Copy</button><span class="wlg-label" role="status" data-wlg-copy-status></span></div><pre tabindex="0" role="group" aria-label="JSON"><code id="wlg-code-2" class="hljs language-json"><span class="hljs-punctuation">{</span>
+  <span class="hljs-attr">&quot;title&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Example&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;themePicker&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-literal"><span class="hljs-keyword">true</span></span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;components&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span>
+    <span class="hljs-string">&quot;note.json&quot;</span>
+  <span class="hljs-punctuation">]</span>
+<span class="hljs-punctuation">}</span></code></pre><script type="application/json" class="code-source">"{\n  \"title\": \"Example\",\n  \"themePicker\": true,\n  \"components\": [\n    \"note.json\"\n  ]\n}"</script></div>
+<p class="doc-p"><code class="doc-code">note.<wbr>json</code></p>
+<div class="wlg-code"><div class="wlg-code__bar"><span class="wlg-label">JSON</span><button type="button" class="wlg-button wlg-code__copy" data-wlg-copy="#wlg-code-3" aria-label="Copy JSON">Copy</button><span class="wlg-label" role="status" data-wlg-copy-status></span></div><pre tabindex="0" role="group" aria-label="JSON"><code id="wlg-code-3" class="hljs language-json"><span class="hljs-punctuation">{</span>
+  <span class="hljs-attr">&quot;type&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;note&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;label&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Heads up&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;body&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Text is plain text.&quot;</span>
+<span class="hljs-punctuation">}</span></code></pre><script type="application/json" class="code-source">"{\n  \"type\": \"note\",\n  \"label\": \"Heads up\",\n  \"body\": \"Text is plain text.\"\n}"</script></div>
+</section>
+<section class="doc-section" aria-labelledby="command"><h2 id="command">Command</h2>
+<p class="doc-p">Run from the html-skill repository root.</p>
+<div class="wlg-code"><div class="wlg-code__bar"><span class="wlg-label">Shell</span><button type="button" class="wlg-button wlg-code__copy" data-wlg-copy="#wlg-code-4" aria-label="Copy Shell">Copy</button><span class="wlg-label" role="status" data-wlg-copy-status></span></div><pre tabindex="0" role="group" aria-label="Shell"><code id="wlg-code-4" class="hljs language-bash">node packages/generator/cli.mjs examples/theme-picker/artifacts/json/page.json examples/theme-picker/document.html</code></pre><script type="application/json" class="code-source">"node packages/generator/cli.mjs examples/theme-picker/artifacts/json/page.json examples/theme-picker/document.html"</script></div>
+</section>
+</div></div></div>
+</main>
+<script>
+/* ui component: code.js */
+// @ts-check
+/* Wireframe Liquid Glass: the ONE copy script. Dependency-free; markup works without it (the copy button is hidden by CSS until it runs).
+ *
+ * Shared by the boards (build.mjs inlines it through the ui-js build marker) and by the document generator (explicit allowlist entry
+ * OPTIONAL_COPY_ASSETS in packages/generator/design-assets.mjs, embedded only on a page that has a code block). Nothing else may re-implement copying.
+ *
+ * CONTRACT
+ *   Input     <button data-wlg-copy="#id"> inside the block's bar; "#id" is the code element to copy. Hidden by CSS (html:not(.wlg-js)) until this
+ *             script has marked <html class="wlg-js">; hidden by the script when its target does not exist.
+ *   Status    <span role="status" data-wlg-copy-status> next to the button (searched in the block `.wlg-code` that holds the button, else in the
+ *             button's parent). role="status" is a polite live region, so nothing else is added to announce it.
+ *   Payload   When the block holds a script element (type application/json, class code-source) its parsed JSON string is copied VERBATIM (the generator uses it so
+ *             CR LF survives: HTML parsing turns CR LF in the visible text into LF). Otherwise the target's textContent (what the reader sees).
+ *   Feedback  Success: the button text AND the status become "Copied" and revert after 1800 ms (button text back to what it was, status emptied).
+ *             Failure (no clipboard API, insecure context, rejected write): the target's text is selected so Ctrl+C works, and the status says
+ *             "Clipboard blocked: code selected, press Ctrl+C"; the button text does not change; the status is emptied after 1800 ms too.
+ *             One timer per button: a second click restarts the countdown.
+ *   Events    None. Nothing is sent, stored or fetched.
+ *   API       WLGCopy.init(scope?) wires every [data-wlg-copy] in scope (idempotent). The script also runs init() on its own when loaded.
+ */
+/**
+ * @param {typeof globalThis} root
+ * @param {(root: typeof globalThis) => WLGInitAPI} factory
+ */
+(function (root, factory) {
+  var api = factory(root);
+  root.WLGCopy = api;
+  if (typeof module === 'object' && module.exports) module.exports = api;
+})(/** @type {typeof globalThis} */ (typeof globalThis !== 'undefined' ? globalThis : this), /** @param {typeof globalThis} root */ function (root) {
+  'use strict';
+
+  var RESET_MS = 1800;
+  var FAILED = 'Clipboard blocked: code selected, press Ctrl+C';
+
+  /** @type {WeakMap<Element, boolean> | null} */
+  var claimed = typeof WeakMap === 'function' ? new WeakMap() : null;
+  /**
+   * True the first time `node` is claimed, false afterwards (idempotent wiring).
+   * @param {Element} node
+   * @returns {boolean}
+   */
+  function claim(node) {
+    // @ts-expect-error Wiring requires WeakMap; preserve the existing failure without it.
+    if (claimed.get(node)) return false;
+    // @ts-expect-error Wiring requires WeakMap; preserve the existing failure without it.
+    claimed.set(node, true);
+    return true;
+  }
+
+  /** @param {Node} node */
+  function selectText(node) {
+    var range = document.createRange();
+    range.selectNodeContents(node);
+    var sel = root.getSelection();
+    // @ts-expect-error Selection requires an active document; preserve the existing failure without it.
+    sel.removeAllRanges();
+    // @ts-expect-error Selection requires an active document; preserve the existing failure without it.
+    sel.addRange(range);
+  }
+
+  /**
+   * The text to copy: the block's exact JSON payload when it has one, else what the target shows.
+   * @param {Element | null} block
+   * @param {Element} target
+   * @returns {string}
+   */
+  function payload(block, target) {
+    var data = block && block.querySelector('script.code-source[type="application/json"]');
+    if (data) {
+      try {
+        /** @type {unknown} */
+        var value = JSON.parse(/** @type {string} */ (data.textContent));
+        if (typeof value === 'string') return value;
+      } catch (e) { /* malformed payload: fall back to the visible text */ }
+    }
+    return /** @type {string} */ (target.textContent);
+  }
+
+  /**
+   * @param {string} text
+   * @returns {Promise<void>}
+   */
+  function write(text) {
+    try {
+      if (root.navigator && root.navigator.clipboard && root.isSecureContext !== false) return Promise.resolve(root.navigator.clipboard.writeText(text));
+    } catch (e) { return Promise.reject(e); }
+    return Promise.reject(new Error('clipboard unavailable'));
+  }
+
+  /** @param {ParentNode | null} [scope] */
+  function init(scope) {
+    scope = scope || document;
+    document.documentElement.classList.add('wlg-js');
+    /** @type {NodeListOf<HTMLElement>} */ (scope.querySelectorAll('[data-wlg-copy]')).forEach(function (button) {
+      /** @type {Element | null} */
+      var target;
+      try { target = document.querySelector(/** @type {string} */ (button.getAttribute('data-wlg-copy'))); } catch (e) { target = null; }
+      if (!target) { button.hidden = true; return; }
+      if (!claim(button)) return;
+      var block = button.closest('.wlg-code');
+      // @ts-expect-error The button is expected to have a parent when outside .wlg-code.
+      var status = (block || button.parentNode).querySelector('[data-wlg-copy-status]');
+      var label = button.textContent;
+      /** @type {ReturnType<typeof setTimeout> | null} */
+      var timer = null;
+      /**
+       * @param {string | null} buttonText
+       * @param {string} statusText
+       */
+      function say(buttonText, statusText) {
+        if (buttonText !== null) button.textContent = buttonText;
+        if (status) status.textContent = statusText;
+        // @ts-expect-error The initial null timer is a no-op for clearTimeout at runtime.
+        clearTimeout(timer);
+        timer = setTimeout(function () { button.textContent = label; if (status) status.textContent = ''; }, RESET_MS);
+      }
+      button.addEventListener('click', function () {
+        write(payload(block, /** @type {Element} */ (target))).then(
+          function () { say('Copied', 'Copied'); },
+          function () { selectText(/** @type {Element} */ (target)); say(null, FAILED); }
+        );
+      });
+    });
+  }
+
+  if (typeof document !== 'undefined') {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { init(); });
+    else init();
+  }
+  return { init: init };
+});
+</script>
+<script>
+/* ui: dialog.js */
+// @ts-check
+/* Wireframe Liquid Glass: the ONE dialog script. Dependency-free; markup works without it (the trigger is hidden by CSS until it runs).
+ *
+ * Shared by the boards (build.mjs inlines it through the ui-js build marker) and by the document generator (explicit allowlist entry in
+ * packages/generator/design-assets.mjs). Nothing else may re-implement opening, closing, focus return, the scroll lock or the guard.
+ *
+ * CONTRACT
+ *   Trigger   <button data-wlg-modal-open="DIALOG-ID" aria-haspopup="dialog">. Several triggers may open one dialog. Hidden by CSS until this
+ *             script has marked <html class="wlg-js">; hidden by the script when the dialog or showModal() does not exist.
+ *   Open      showModal() only, never the open attribute. One dialog open at a time: a second open request (a click on another trigger, or
+ *             WLGDialog.open) is ignored, whoever opened the first. returnValue is reset to "" on every open.
+ *   Close     A <button> inside the dialog closes it with its value when it is a submit button of a <form method="dialog"> (the close icon,
+ *             the actions), as the native submit would; done here because a sandboxed frame without allow-forms (the Gentle Design canvas)
+ *             never submits. A button with [data-wlg-modal-cancel] closes it with "cancel" wherever it sits. Escape closes natively.
+ *             The scrim never closes it. Nothing else closes a dialog.
+ *   Focus     Native: the first [autofocus] element, else the first focusable one. On close, focus returns to the trigger that opened it
+ *             (without scrolling).
+ *   Scroll    While ANY dialog is open the page does not scroll: <html> gets inline overflow:hidden (and scrollbar-gutter:stable when a
+ *             scrollbar is showing, so the page does not shift). Both inline values are restored to what they were when the last dialog closes.
+ *             Measured (Edge 159, classic 15px scrollbar): the layout does not move, because the stable gutter keeps the scrollbar's space even though the root
+ *             is overflow:hidden. Without the gutter the content moves 15px. innerWidth - documentElement.clientWidth goes from 15 to 0 on open (measured:
+ *             once the root is overflow:hidden, clientWidth counts the reserved gutter), so it is not a layout measure: use the bounding rect of the content, which does not move.
+ *   Dismissal Every close that is NOT Confirm (returnValue "confirm") is a dismissal: Escape, the close icon, Cancel, a scripted close()
+ *             with another value. Escape, close icon and Cancel behave the same. The script announces it ONCE per open on the dialog as
+ *             the event "wlg-dialog-dismiss" (detail: { returnValue }), BEFORE the dialog closes for those three, so a dialog can define what
+ *             a dismissal means (the Theme Picker: roll the preview back) without a frame showing the discarded state. Confirm: a button
+ *             with value="confirm" or WLGDialog.close(dialog, "confirm").
+ *   Events    On the dialog, not cancelable, no bubbling: "wlg-dialog-open" right after showModal() (detail: { opener });
+ *             "wlg-dialog-dismiss" as above; "wlg-dialog-confirm" (detail: { returnValue: "confirm" }) just before a Confirm button or
+ *             WLGDialog.close(dialog, "confirm") closes it. (A bare dialog.close("confirm") from other code fires no confirm event: the native
+ *             "close" event is queued by the browser and can arrive after a quick reopen, so nothing here relies on it.)
+ *   API       WLGDialog.init(scope?) wires every [data-wlg-modal-open] in scope (idempotent); WLGDialog.open(dialog, opener?) -> boolean;
+ *             WLGDialog.close(dialog, value) closes with a value and announces it as above.
+ *   Not here  Form validation, result text and the meaning of a dismissal: that belongs to the dialog's own code (the Modal form script
+ *             packages/ui/components/modal/modal.js, design/theme-picker.js).
+ */
+/**
+ * @param {typeof globalThis} root
+ * @param {(root: typeof globalThis) => WLGDialogAPI} factory
+ */
+(function (root, factory) {
+  var api = factory(root);
+  root.WLGDialog = api;
+  if (typeof module === 'object' && module.exports) module.exports = api;
+})(/** @type {typeof globalThis} */ (typeof globalThis !== 'undefined' ? globalThis : this), function (/** @type {typeof globalThis} */ root) {
+  'use strict';
+
+  /** @type {WeakMap<Element, Record<string, boolean | undefined>> | null} */
+  var claimed = typeof WeakMap === 'function' ? new WeakMap() : null;
+  /**
+   * True the first time `node` is claimed for `kind`, false afterwards (idempotent wiring).
+   * @param {Element} node
+   * @param {string} kind
+   */
+  function claim(node, kind) {
+    // @ts-expect-error Wiring already requires WeakMap; preserve the existing fallback behavior.
+    var kinds = claimed.get(node);
+    // @ts-expect-error Wiring already requires WeakMap; preserve the existing fallback behavior.
+    if (!kinds) claimed.set(node, kinds = {});
+    if (kinds[kind]) return false;
+    kinds[kind] = true;
+    return true;
+  }
+
+  /** @type {WeakMap<HTMLDialogElement, HTMLElement> | null} */
+  var openers = typeof WeakMap === 'function' ? new WeakMap() : null;   // dialog -> the trigger that opened it
+  /** @type {WeakMap<HTMLDialogElement, boolean> | null} */
+  var dismissed = typeof WeakMap === 'function' ? new WeakMap() : null; // dialog -> true once its dismissal was announced this session
+  /** @type { { overflow: string, gutter: string } | null } */
+  var locked = null;                                                    // the inline <html> values to restore, while the page is locked
+
+  /**
+   * @template {keyof WLGDialogEventMap} Name
+   * @param {HTMLDialogElement} dialog
+   * @param {Name} name
+   * @param {WLGDialogEventMap[Name]['detail']} detail
+   */
+  function emit(dialog, name, detail) {
+    if (typeof dialog.dispatchEvent !== 'function' || typeof root.CustomEvent !== 'function') return;
+    dialog.dispatchEvent(new root.CustomEvent(name, { detail: detail }));
+  }
+
+  function anyOpen() { return document.querySelector('dialog[open]'); }
+
+  function lock() {
+    var html = document.documentElement;
+    if (locked || !html || !html.style) return;
+    locked = { overflow: html.style.overflow, gutter: html.style.scrollbarGutter };
+    if ((root.innerWidth || 0) > (html.clientWidth || 0)) html.style.scrollbarGutter = 'stable';   // a scrollbar is showing: keep its space
+    html.style.overflow = 'hidden';
+  }
+  function unlock() {
+    var html = document.documentElement;
+    if (!locked || anyOpen()) return;
+    html.style.overflow = locked.overflow;
+    html.style.scrollbarGutter = locked.gutter;
+    locked = null;
+  }
+
+  /** Announce the dismissal once per open session. @param {HTMLDialogElement} dialog */
+  function dismiss(dialog) {
+    // @ts-expect-error Dismissal already requires WeakMap; preserve the existing fallback behavior.
+    if (dismissed.get(dialog)) return;
+    // @ts-expect-error Dismissal already requires WeakMap; preserve the existing fallback behavior.
+    dismissed.set(dialog, true);
+    emit(dialog, 'wlg-dialog-dismiss', { returnValue: dialog.returnValue });
+  }
+  /**
+   * Close with a value, announced before the dialog closes: "confirm" is a confirmation, anything else a dismissal.
+   * @param {HTMLDialogElement} dialog
+   * @param {string} value
+   */
+  function closeWith(dialog, value) {
+    if (value === 'confirm') emit(dialog, 'wlg-dialog-confirm', { returnValue: 'confirm' });
+    else dismiss(dialog);
+    dialog.close(value);
+  }
+
+  /**
+   * Open `dialog` modally unless any dialog is already open. Returns whether it was opened.
+   * @param {HTMLDialogElement | null} dialog
+   * @param {HTMLElement | null} [opener]
+   */
+  function open(dialog, opener) {
+    if (!dialog || typeof dialog.showModal !== 'function') return false;
+    if (dialog.open || anyOpen()) return false;
+    // @ts-expect-error Recording the opener already requires WeakMap; preserve the existing fallback behavior.
+    if (opener) openers.set(dialog, opener);
+    dialog.returnValue = '';
+    // @ts-expect-error Resetting dismissal already requires WeakMap; preserve the existing fallback behavior.
+    dismissed.delete(dialog);
+    dialog.showModal();
+    lock();
+    emit(dialog, 'wlg-dialog-open', { opener: opener || null });
+    return true;
+  }
+
+  /** @param {HTMLDialogElement} dialog */
+  function wire(dialog) {
+    if (claim(dialog, 'dialog-click')) dialog.addEventListener('click', function (event) {
+      var button = event.target && /** @type {Element} */ (event.target).closest ? /** @type {Element} */ (event.target).closest('button') : null;
+      if (!button || !dialog.contains(button) || button.disabled) return;
+      if (button.hasAttribute('data-wlg-modal-cancel')) { event.preventDefault(); closeWith(dialog, 'cancel'); return; }
+      var type = (button.getAttribute('type') || 'submit').toLowerCase();
+      var form = button.form || button.closest('form');
+      if (type !== 'submit' || !form || (form.getAttribute('method') || '').toLowerCase() !== 'dialog') return;
+      event.preventDefault();   // the native submit would close it with this value; never twice
+      closeWith(dialog, button.value);
+    });
+    // Escape: announced while the dialog is still open. The scrim has no handler at all.
+    if (claim(dialog, 'dialog-cancel')) dialog.addEventListener('cancel', function () { dismiss(dialog); });
+    // One close handler per dialog, however many triggers open it.
+    if (claim(dialog, 'dialog-close')) dialog.addEventListener('close', function () {
+      if (dialog.open) return;   // the native close event is queued: a late one after a quick reopen belongs to the previous session
+      if (dialog.returnValue !== 'confirm') dismiss(dialog);   // any other way of closing (a scripted close()) is announced here
+      // @ts-expect-error Resetting dismissal already requires WeakMap; preserve the existing fallback behavior.
+      dismissed.delete(dialog);
+      unlock();
+      // @ts-expect-error Retrieving the opener already requires WeakMap; preserve the existing fallback behavior.
+      var opener = openers.get(dialog);
+      if (opener && opener.isConnected !== false) opener.focus({ preventScroll: true });
+    });
+  }
+
+  /** @param {ParentNode | null} [scope] */
+  function init(scope) {
+    scope = scope || document;
+    document.documentElement.classList.add('wlg-js');
+    /** @type {NodeListOf<HTMLElement>} */ (scope.querySelectorAll('[data-wlg-modal-open]')).forEach(function (trigger) {
+      // @ts-expect-error The selector requires the attribute; getAttribute's return type does not reflect that.
+      var dialog = /** @type {HTMLDialogElement | null} */ (document.getElementById(trigger.getAttribute('data-wlg-modal-open')));
+      if (!dialog || typeof dialog.showModal !== 'function') { trigger.hidden = true; return; }
+      if (!claim(trigger, 'modal')) return;
+      wire(dialog);
+      trigger.addEventListener('click', function () { open(dialog, trigger); });
+    });
+  }
+
+  if (typeof document !== 'undefined') {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { init(); });
+    else init();
+  }
+  return { init: init, open: open, close: closeWith };
+});
+</script>
+<script>
+/* design asset: glass-effects.js */
+// Glass pointer response (companion to glass-effects.css). A mouse over a [data-glass-fx] surface sets --px/--py on that surface only.
+// One passive listener, no globals, no side effects beyond those two custom properties, at most one write per animation frame.
+// Does nothing for touch or pen, on devices without a fine hovering pointer, or under reduced motion or reduced transparency.
+(function () {
+  if (typeof document === 'undefined' || typeof matchMedia !== 'function') return;
+  var fine = matchMedia('(hover:hover) and (pointer:fine)');
+  var calm = matchMedia('(prefers-reduced-motion:reduce)');
+  var opaque = matchMedia('(prefers-reduced-transparency:reduce)');
+  var host = null, x = 0, y = 0, queued = false;
+  function paint() {
+    queued = false;
+    if (!host || !host.isConnected) return;
+    var box = host.getBoundingClientRect();
+    host.style.setProperty('--px', (x - box.left) + 'px');
+    host.style.setProperty('--py', (y - box.top) + 'px');
+  }
+  document.addEventListener('pointermove', function (event) {
+    if (event.pointerType !== 'mouse' || !fine.matches || calm.matches || opaque.matches) return;
+    var el = event.target;
+    host = el && el.closest ? el.closest('[data-glass-fx]') : null;
+    if (!host) return;
+    x = event.clientX; y = event.clientY;
+    if (!queued) { queued = true; requestAnimationFrame(paint); }
+  }, { passive: true });
+})();
+</script>
+<script>
+/* design asset: theme-picker.js */
+// Theme picker behaviour (shared by every document board): the preview state and the compaction of the page header. Opening, closing, the close icon,
+// the Cancel/Confirm buttons, focus return, the scroll lock and the one-dialog guard are the shared dialog script (packages/ui/dialog.js); this file adds a provisional
+// preview on <html> (data-theme / data-glass). It defines what a DISMISSAL means for this dialog: every close that is not Confirm (close icon, Cancel,
+// Escape; never the scrim, which does not close it) arrives as "wlg-dialog-dismiss" and rolls the preview back to what the document had (an attribute it
+// started without is removed again). Confirm keeps it. Session only: nothing is stored, no network, no globals.
+(function () {
+  if (typeof document === 'undefined') return;
+  compactHeader();
+  var dlg = document.querySelector('dialog[data-theme-picker]');
+  if (!dlg) return;
+  var root = document.documentElement;
+  var AXES = ['theme', 'glass'];
+  var DEFAULTS = { theme: 'graphite-mono', glass: 'tinted-separation' };
+  var applied = {};
+  var attrs = {};   // what the document itself carries on <html> (null = attribute absent), restored by every rollback
+  var input = function (axis, value) { return dlg.querySelector('input[name="' + axis + '"][value="' + value + '"]'); };
+  AXES.forEach(function (axis) {
+    var value = root.getAttribute('data-' + axis);
+    var checked = dlg.querySelector('input[name="' + axis + '"]:checked');
+    applied[axis] = value && input(axis, value) ? value : (checked ? checked.value : DEFAULTS[axis]);
+    attrs[axis] = value;   // getAttribute: null when the document started without the attribute
+  });
+  var label = function (axis, value) { var i = input(axis, value); return i ? i.closest('label').querySelector('.tp-label').textContent : value; };
+  var text = function (state) { return label('theme', state.theme) + ' · ' + label('glass', state.glass); };
+  var appliedLine = document.querySelector('[data-tp-applied]');
+  var note = dlg.querySelector('[data-tp-note]');
+  function current() {
+    var state = {};
+    AXES.forEach(function (axis) { state[axis] = dlg.querySelector('input[name="' + axis + '"]:checked').value; });
+    return state;
+  }
+  function paint(state) { AXES.forEach(function (axis) { root.setAttribute('data-' + axis, state[axis]); }); }
+  function sync(state) { AXES.forEach(function (axis) { input(axis, state[axis]).checked = true; }); }
+  function describe() {
+    var now = current();
+    if (note) note.textContent = now.theme === applied.theme && now.glass === applied.glass ? 'Matches the applied theme' : 'Preview, not applied yet: ' + text(now);
+  }
+  // Restore what the document had: an attribute it started without is removed again, not written with the default value.
+  function restore() { AXES.forEach(function (axis) { if (attrs[axis] === null) root.removeAttribute('data-' + axis); else root.setAttribute('data-' + axis, attrs[axis]); }); }
+  function rollback() { restore(); sync(applied); }   // restore first, so no frame shows the discarded preview
+  sync(applied);
+  if (appliedLine) appliedLine.textContent = text(applied);
+
+  // Opened by the shared dialog script, which announces it right after the dialog opens: the state is reset to the applied choice and focus moves to it.
+  dlg.addEventListener('wlg-dialog-open', function () {
+    sync(applied); describe();
+    input('theme', applied.theme).focus({ preventScroll: true });
+  });
+  dlg.addEventListener('change', function () { paint(current()); describe(); });   // provisional preview, applied at once
+  // A dismissal (close icon, Cancel, Escape) is announced BEFORE the dialog closes, so no frame shows the discarded preview.
+  dlg.addEventListener('wlg-dialog-dismiss', rollback);
+  // Confirm is announced synchronously before the dialog closes (the native close event is queued and may arrive after a quick reopen).
+  dlg.addEventListener('wlg-dialog-confirm', function () {
+    applied = current();   // Confirm keeps the choice for this session
+    AXES.forEach(function (axis) { attrs[axis] = applied[axis]; });   // a confirmed choice is explicit from now on
+    if (appliedLine) appliedLine.textContent = text(applied);
+  });
+
+// Page header compaction. Scrolling sets [data-compact] on .tp-bar (hysteresis: on after 32px, off again under 8px). Measured here and applied through custom
+// properties on <html>: --tp-left / --tp-w (left edge and width of .wlg-pn or the shell's reserved, empty slot, so the compact bar is exactly as wide as the index and sits above it; with no
+// index, of main's content box, i.e. the content column; with neither, 15rem at the bar's own left edge) and
+// --tp-full-h (the expanded height, so the flow does not change when the bar shrinks). No storage, no network.
+function compactHeader() {
+  var bar = document.querySelector('.tp-bar');
+  if (!bar) return;
+  var root = document.documentElement, frame = 0;
+  function measure() {
+    var was = bar.hasAttribute('data-compact');
+    if (was) bar.removeAttribute('data-compact');
+    var nav = document.querySelector('.wlg-pn, .wlg-shell__slot'), main = nav ? null : document.querySelector('main'), host = bar.parentElement.getBoundingClientRect();
+    var from = (nav || main || bar).getBoundingClientRect(), left = from.left, width = nav || main ? from.width : 0;
+    if (main) {   // no page index: align with the content column (main's content box), not with the bar's own box
+      var cs = getComputedStyle(main), pl = parseFloat(cs.paddingLeft) || 0, pr = parseFloat(cs.paddingRight) || 0;
+      left += pl; width = Math.max(width - pl - pr, 0);
+    }
+    root.style.setProperty('--tp-full-h', bar.getBoundingClientRect().height + 'px');
+    root.style.setProperty('--tp-left', Math.round((left - host.left) * 100) / 100 + 'px');
+    root.style.setProperty('--tp-w', width ? Math.round(width * 100) / 100 + 'px' : 'min(15rem, 100%)');
+    if (was) bar.setAttribute('data-compact', '');
+  }
+  function update() {
+    frame = 0;
+    var y = window.pageYOffset || root.scrollTop || 0, on = bar.hasAttribute('data-compact');
+    if (!on && y > 32) { measure(); bar.setAttribute('data-compact', ''); }
+    else if (on && y < 8) bar.removeAttribute('data-compact');
+    else if (on) measure();
+  }
+  function queue() { if (!frame) frame = window.requestAnimationFrame(update); }
+  window.addEventListener('scroll', queue, { passive: true });
+  window.addEventListener('resize', queue);
+  window.addEventListener('load', queue);
+  queue();
+}
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+{
+  "type": "code",
+  "language": "json",
+  "source": "{\n  \"title\": \"Example\",\n  \"index\": true,\n  \"components\": [\n    \"section.json\"\n  ]\n}"
+}

@@ -1,0 +1,74 @@
+{
+  "type": "table",
+  "caption": "Error kinds",
+  "columns": [
+    "Kind",
+    "Raised when"
+  ],
+  "rows": [
+    [
+      [
+        {
+          "code": "parse"
+        }
+      ],
+      "A file is not valid JSON or UTF-8"
+    ],
+    [
+      [
+        {
+          "code": "schema"
+        }
+      ],
+      "A file does not match its contract"
+    ],
+    [
+      [
+        {
+          "code": "read"
+        }
+      ],
+      "A file or asset cannot be read or is rejected"
+    ],
+    [
+      [
+        {
+          "code": "reference"
+        }
+      ],
+      "A reference is malformed, escaping or missing"
+    ],
+    [
+      [
+        {
+          "code": "composition"
+        }
+      ],
+      "A valid component is wrong for its place, or a section rule or link fails"
+    ],
+    [
+      [
+        {
+          "code": "highlight"
+        }
+      ],
+      "Highlight.js is unavailable or the language is unsupported"
+    ],
+    [
+      [
+        {
+          "code": "diagram"
+        }
+      ],
+      "Mermaid or the browser is unavailable, rendering fails or the SVG is rejected"
+    ],
+    [
+      [
+        {
+          "code": "output"
+        }
+      ],
+      "The output location is unusable or would overwrite a source"
+    ]
+  ]
+}

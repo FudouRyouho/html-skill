@@ -1,0 +1,30 @@
+{
+  "type": "section",
+  "level": 2,
+  "title": "Components",
+  "content": [
+    {
+      "type": "paragraph",
+      "text": [
+        {
+          "text": "A component is a JSON file with a "
+        },
+        {
+          "code": "type"
+        },
+        {
+          "text": ". Its contract is written in TypeScript with TypeBox under "
+        },
+        {
+          "code": "packages/ui/components/"
+        },
+        {
+          "text": ", and the generator runs validators built from those contracts."
+        }
+      ]
+    },
+    {
+      "ref": "tables/components.json"
+    }
+  ]
+}

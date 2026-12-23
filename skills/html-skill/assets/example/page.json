@@ -1,0 +1,6 @@
+{
+  "title": "Release process",
+  "description": "How a change reaches users.",
+  "index": true,
+  "components": ["overview.json", "flow.json"]
+}

@@ -1,11 +1,9 @@
 .atl/
 .working/
 design/
-examples/
 odd/
 pending/
 
-docs/
 /schemas/
 tools/
 node_modules/

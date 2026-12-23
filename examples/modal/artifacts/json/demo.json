@@ -1,0 +1,8 @@
+{
+  "type": "modal",
+  "title": "Leave a line",
+  "triggerLabel": "Open the form",
+  "body": {
+    "ref": "form.json"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "type": "section",
+  "title": "What it is for",
+  "level": 2,
+  "content": [
+    {
+      "type": "paragraph",
+      "text": "The page index gives navigation in a long page. It is enabled by a manifest field, not by a component file, and is derived from the level 2 and 3 sections."
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "Set \"index\": true in page.json.",
+        "The page needs at least one level 2 or 3 section."
+      ]
+    }
+  ]
+}
