@@ -1,0 +1,11 @@
+{
+  "type": "section",
+  "title": "A level 3 entry",
+  "level": 3,
+  "content": [
+    {
+      "type": "paragraph",
+      "text": "This section appears in the index under its parent."
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "type": "section",
+  "level": 3,
+  "title": "Command",
+  "content": [
+    {
+      "ref": "code/command.json"
+    },
+    {
+      "ref": "code/manifest.json"
+    },
+    {
+      "ref": "tables/manifest.json"
+    },
+    {
+      "type": "paragraph",
+      "text": "The command is a provisional internal interface. It prints nothing on success; exit 1 is a rejected input and exit 2 a usage error."
+    }
+  ]
+}

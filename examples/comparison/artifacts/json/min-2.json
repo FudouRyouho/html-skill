@@ -1,0 +1,5 @@
+{
+  "type": "code",
+  "language": "json",
+  "source": "{\n  \"type\": \"comparison\",\n  \"caption\": \"Options\",\n  \"columns\": [\n    \"Criterion\",\n    \"A\"\n  ],\n  \"rows\": [\n    [\n      \"Cost\",\n      \"Low\"\n    ]\n  ]\n}"
+}

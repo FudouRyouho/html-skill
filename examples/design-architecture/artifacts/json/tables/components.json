@@ -1,0 +1,80 @@
+{
+  "type": "table",
+  "caption": "Component types",
+  "columns": [
+    "Type",
+    "Use"
+  ],
+  "rows": [
+    [
+      [
+        {
+          "code": "section"
+        }
+      ],
+      "Titled block of paragraphs, lists and references, level 2 to 4"
+    ],
+    [
+      [
+        {
+          "code": "note"
+        }
+      ],
+      "One caveat or warning"
+    ],
+    [
+      [
+        {
+          "code": "code"
+        }
+      ],
+      "Source to copy, highlighted at generation time"
+    ],
+    [
+      [
+        {
+          "code": "diagram"
+        }
+      ],
+      "Mermaid flowchart, sequence, class or state diagram, inlined as SVG"
+    ],
+    [
+      [
+        {
+          "code": "table"
+        }
+      ],
+      "Rows of data"
+    ],
+    [
+      [
+        {
+          "code": "comparison"
+        }
+      ],
+      "Options against the same criteria"
+    ],
+    [
+      [
+        {
+          "code": "tabs"
+        }
+      ],
+      "Alternative views, one panel at a time"
+    ],
+    [
+      [
+        {
+          "code": "modal"
+        },
+        {
+          "text": " with a "
+        },
+        {
+          "code": "form"
+        }
+      ],
+      "Asks the reader for one line of text; nothing is stored or sent"
+    ]
+  ]
+}

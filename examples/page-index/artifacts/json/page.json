@@ -1,0 +1,12 @@
+{
+  "title": "Page index",
+  "index": true,
+  "components": [
+    "purpose.json",
+    "flow.json",
+    "live.json",
+    "sub.json",
+    "minimum.json",
+    "command.json"
+  ]
+}

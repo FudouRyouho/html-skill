@@ -1,0 +1,19 @@
+{
+  "type": "section",
+  "title": "What it is for",
+  "level": 2,
+  "content": [
+    {
+      "type": "paragraph",
+      "text": "Tabs offer 2 to 4 alternative views of the same subject and show one panel at a time."
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "A panel accepts note, code, diagram, table or comparison.",
+        "The page stays readable without JavaScript."
+      ]
+    }
+  ]
+}

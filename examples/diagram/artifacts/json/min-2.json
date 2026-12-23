@@ -1,0 +1,5 @@
+{
+  "type": "code",
+  "language": "json",
+  "source": "{\n  \"type\": \"diagram\",\n  \"title\": \"Flow\",\n  \"textAlternative\": \"A leads to B.\",\n  \"source\": \"graph LR\\n  A --> B\"\n}"
+}

@@ -1,0 +1,49 @@
+{
+  "type": "table",
+  "caption": "Parts of the repository",
+  "columns": [
+    "Part",
+    "Owns"
+  ],
+  "rows": [
+    [
+      [
+        {
+          "code": "packages/ui/"
+        }
+      ],
+      [
+        {
+          "text": "Components: contracts, renderers, styles, client scripts, themes and the shared "
+        },
+        {
+          "code": "core.css"
+        }
+      ]
+    ],
+    [
+      [
+        {
+          "code": "packages/generator/"
+        }
+      ],
+      "The command: reading input, validation, composition rules, engines and page assembly"
+    ],
+    [
+      [
+        {
+          "code": "skills/html-skill/"
+        }
+      ],
+      "The authoring instructions and component reference an agent reads"
+    ],
+    [
+      [
+        {
+          "code": "examples/"
+        }
+      ],
+      "One page per component, plus this document, with their source JSON"
+    ]
+  ]
+}

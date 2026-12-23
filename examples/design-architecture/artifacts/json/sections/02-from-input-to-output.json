@@ -1,0 +1,33 @@
+{
+  "type": "section",
+  "level": 2,
+  "title": "From input to output",
+  "content": [
+    {
+      "type": "paragraph",
+      "text": "The page manifest lists component files in reading order. Everything is validated before any engine runs, and the page is built in memory before anything is written."
+    },
+    {
+      "ref": "diagrams/pipeline.json"
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        [
+          {
+            "text": "Highlight.js loads only for a code block in a language other than "
+          },
+          {
+            "code": "plaintext"
+          },
+          {
+            "text": "."
+          }
+        ],
+        "Mermaid and the browser load only for a diagram.",
+        "The output may not be the manifest or any source file."
+      ]
+    }
+  ]
+}

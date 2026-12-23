@@ -1,0 +1,20 @@
+{
+  "title": "Architecture of html-skill",
+  "description": "What each part owns, how input becomes one page, and where the boundaries are.",
+  "lang": "en",
+  "themePicker": true,
+  "index": true,
+  "components": [
+    "sections/01-scope-and-boundaries.json",
+    "sections/02-from-input-to-output.json",
+    "sections/03-command.json",
+    "sections/04-components.json",
+    "sections/05-nesting-and-anchors.json",
+    "sections/06-page-layout.json",
+    "sections/07-themes-and-styles.json",
+    "sections/08-trust-boundary.json",
+    "sections/09-errors.json",
+    "sections/10-regenerating-and-testing.json",
+    "sections/11-open-questions.json"
+  ]
+}

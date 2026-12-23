@@ -1,0 +1,62 @@
+{
+  "type": "section",
+  "level": 2,
+  "title": "Regenerating and testing",
+  "content": [
+    {
+      "type": "paragraph",
+      "text": "Highlight.js, Mermaid and puppeteer are generation-time dependencies of the generator; none of them ships in the page. Diagrams also need an installed Chrome, Edge or Chromium."
+    },
+    {
+      "ref": "code/regenerate.json"
+    },
+    {
+      "ref": "code/tests.json"
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        [
+          {
+            "code": "WLG_HIGHLIGHT_JS_DIR"
+          },
+          {
+            "text": ", "
+          },
+          {
+            "code": "WLG_MERMAID_DIR"
+          },
+          {
+            "text": " and "
+          },
+          {
+            "code": "WLG_MERMAID_BROWSER"
+          },
+          {
+            "text": " override the engines and browser; the example tests skip their stale check without them."
+          }
+        ],
+        [
+          {
+            "code": "CHROME_PATH"
+          },
+          {
+            "text": " points the browser tests to a browser."
+          }
+        ],
+        [
+          {
+            "text": "Run "
+          },
+          {
+            "code": "build:validators"
+          },
+          {
+            "text": " after changing a contract's schema."
+          }
+        ]
+      ]
+    }
+  ]
+}

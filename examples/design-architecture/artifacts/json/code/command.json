@@ -1,0 +1,5 @@
+{
+  "type": "code",
+  "language": "shell",
+  "source": "node packages/generator/cli.mjs <manifest.json> <output.html>\n"
+}

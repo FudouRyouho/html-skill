@@ -1,0 +1,27 @@
+{
+  "type": "section",
+  "level": 2,
+  "title": "Page layout",
+  "content": [
+    {
+      "type": "paragraph",
+      "text": [
+        {
+          "text": "The "
+        },
+        {
+          "code": "document"
+        },
+        {
+          "text": " component owns the page shell. Its three zones exist whether or not there is a page index, so the centre column does not move when the index is switched on, and its width never depends on its content."
+        }
+      ]
+    },
+    {
+      "ref": "diagrams/layout.json"
+    },
+    {
+      "ref": "tables/widths.json"
+    }
+  ]
+}

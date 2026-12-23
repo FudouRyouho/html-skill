@@ -1,0 +1,22 @@
+{
+  "type": "comparison",
+  "caption": "Table or comparison",
+  "columns": [
+    "Criterion",
+    "Table",
+    "Comparison"
+  ],
+  "rows": [
+    [
+      "Holds",
+      "Rows of data",
+      "Options against criteria"
+    ],
+    [
+      "Column 0",
+      "Any data",
+      "Criteria"
+    ]
+  ],
+  "recommended": 2
+}

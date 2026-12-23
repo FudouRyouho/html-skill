@@ -1,0 +1,11 @@
+{
+  "type": "section",
+  "title": "Live instance",
+  "level": 2,
+  "content": [
+    {
+      "type": "paragraph",
+      "text": "The index of this page is the live instance. It lists the level 2 sections and the level 3 section below."
+    }
+  ]
+}

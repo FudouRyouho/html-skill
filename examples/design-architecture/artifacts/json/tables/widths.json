@@ -1,0 +1,22 @@
+{
+  "type": "table",
+  "caption": "Zones by width",
+  "columns": [
+    "Available width",
+    "Layout"
+  ],
+  "rows": [
+    [
+      "75rem of viewport or more",
+      "Index zone, centre column up to 64rem and reserved right zone"
+    ],
+    [
+      "Narrower, with at least 46rem for the shell",
+      "Index zone and centre column"
+    ],
+    [
+      "Under 46rem",
+      "One column; the index is a collapsible list"
+    ]
+  ]
+}

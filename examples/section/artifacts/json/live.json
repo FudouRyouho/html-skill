@@ -1,0 +1,11 @@
+{
+  "type": "section",
+  "title": "Live instance",
+  "level": 2,
+  "content": [
+    {
+      "type": "paragraph",
+      "text": "The next section is the live instance. It is level 3, so it sits under this one. Sections are listed in the manifest one after another; they are never referenced from another section."
+    }
+  ]
+}

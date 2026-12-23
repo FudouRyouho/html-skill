@@ -1,0 +1,5 @@
+{
+  "type": "code",
+  "language": "shell",
+  "source": "npm --prefix packages/generator install\nnode packages/generator/cli.mjs examples/design-architecture/artifacts/json/page.json examples/design-architecture/document.html\n"
+}

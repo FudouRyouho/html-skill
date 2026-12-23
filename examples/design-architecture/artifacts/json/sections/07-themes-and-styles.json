@@ -1,0 +1,66 @@
+{
+  "type": "section",
+  "level": 2,
+  "title": "Themes and styles",
+  "content": [
+    {
+      "type": "paragraph",
+      "text": [
+        {
+          "code": "packages/ui/core.css"
+        },
+        {
+          "text": " holds the tokens and base rules. Components read semantic roles such as "
+        },
+        {
+          "code": "--paper"
+        },
+        {
+          "text": ", "
+        },
+        {
+          "code": "--ink"
+        },
+        {
+          "text": " and "
+        },
+        {
+          "code": "--accent"
+        },
+        {
+          "text": ", never raw colour values."
+        }
+      ]
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        [
+          {
+            "code": "data-theme"
+          },
+          {
+            "text": " selects the palette; the default is "
+          },
+          {
+            "code": "graphite-mono"
+          },
+          {
+            "text": "."
+          }
+        ],
+        [
+          {
+            "code": "data-glass"
+          },
+          {
+            "text": " selects the glass finish, which changes optics and never colour."
+          }
+        ],
+        "A page without the theme picker embeds only the selected palette.",
+        "Only the styles and scripts a page uses are embedded."
+      ]
+    }
+  ]
+}

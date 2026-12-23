@@ -1,0 +1,11 @@
+{
+  "type": "section",
+  "title": "Live instance",
+  "level": 2,
+  "content": [
+    {
+      "type": "paragraph",
+      "text": "This page has the picker enabled: open it from the page header. The dialog is the live instance."
+    }
+  ]
+}

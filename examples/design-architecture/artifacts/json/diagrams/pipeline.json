@@ -1,0 +1,6 @@
+{
+  "type": "diagram",
+  "title": "Generator pipeline from manifest to output file",
+  "textAlternative": "The page manifest is read and checked against its schema.\nEach reference is path-checked, read and checked against its component schema.\nComposition rules run over the whole set, then the output path is checked.\nAny failure stops the run with one error and the previous output is untouched.\nIf all pass, Highlight.js and Mermaid run only when the page needs them.\nThe HTML is built in memory, written to a temporary file and renamed over the output.",
+  "source": "flowchart LR\n  A[Manifest] --> B[Schemas]\n  B --> C[Composition]\n  C --> D[Engines]\n  D --> E[Build HTML]\n  E --> F[Atomic write]\n  B -->|invalid| X[Error, exit 1]\n  C -->|invalid| X\n  D -->|failed| X"
+}

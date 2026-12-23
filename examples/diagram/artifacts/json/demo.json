@@ -1,0 +1,6 @@
+{
+  "type": "diagram",
+  "title": "Draft review states",
+  "textAlternative": "A draft starts in Draft.\nDraft moves to Review when submitted.\nReview moves back to Draft when changes are requested.\nReview moves to Published when approved.",
+  "source": "stateDiagram-v2\n  [*] --> Draft\n  Draft --> Review: submit\n  Review --> Draft: request changes\n  Review --> Published: approve"
+}

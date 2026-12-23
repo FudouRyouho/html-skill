@@ -1,0 +1,14 @@
+{
+  "type": "section",
+  "level": 2,
+  "title": "Trust boundary",
+  "content": [
+    {
+      "type": "paragraph",
+      "text": "The input is treated as untrusted data, and the reader gets a file that works offline."
+    },
+    {
+      "ref": "tables/trust.json"
+    }
+  ]
+}

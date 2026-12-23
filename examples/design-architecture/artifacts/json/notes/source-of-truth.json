@@ -1,0 +1,6 @@
+{
+  "type": "note",
+  "kind": "important",
+  "label": "Source of truth",
+  "body": "Every statement here describes the code. When this page and the code disagree, the code is right and this page is stale."
+}

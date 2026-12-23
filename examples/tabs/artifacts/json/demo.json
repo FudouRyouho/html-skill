@@ -1,0 +1,22 @@
+{
+  "type": "tabs",
+  "label": "Generator command by view",
+  "panels": [
+    {
+      "label": "Command",
+      "content": [
+        {
+          "ref": "panel-command.json"
+        }
+      ]
+    },
+    {
+      "label": "Caveat",
+      "content": [
+        {
+          "ref": "panel-note.json"
+        }
+      ]
+    }
+  ]
+}

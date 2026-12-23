@@ -1,0 +1,5 @@
+{
+  "type": "code",
+  "language": "json",
+  "source": "{\n  \"title\": \"Release notes\",\n  \"index\": true,\n  \"themePicker\": true,\n  \"components\": [\n    \"sections/summary.json\"\n  ]\n}\n"
+}

@@ -1,0 +1,36 @@
+{
+  "type": "section",
+  "level": 2,
+  "title": "Errors",
+  "content": [
+    {
+      "type": "paragraph",
+      "text": [
+        {
+          "text": "A rejected run writes nothing and reports on stderr as "
+        },
+        {
+          "code": "error [kind] file /pointer: message"
+        },
+        {
+          "text": ". A "
+        },
+        {
+          "code": "schema"
+        },
+        {
+          "text": " error names the file first and lists one "
+        },
+        {
+          "code": "/pointer: message"
+        },
+        {
+          "text": " line per violation below; composition errors may list several too."
+        }
+      ]
+    },
+    {
+      "ref": "tables/errors.json"
+    }
+  ]
+}

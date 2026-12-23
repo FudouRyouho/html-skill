@@ -1,0 +1,19 @@
+{
+  "type": "section",
+  "title": "What it is for",
+  "level": 2,
+  "content": [
+    {
+      "type": "paragraph",
+      "text": "A code component shows source that the reader is meant to copy."
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "language is a Highlight.js name or plaintext.",
+        "Highlighting happens at generation time; plaintext is not highlighted."
+      ]
+    }
+  ]
+}

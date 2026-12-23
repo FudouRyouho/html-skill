@@ -1,0 +1,19 @@
+{
+  "type": "section",
+  "title": "What it is for",
+  "level": 2,
+  "content": [
+    {
+      "type": "paragraph",
+      "text": "A note carries one caveat or warning so that it stands out from the surrounding prose."
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "The body is a plain string; runs are not accepted.",
+        "Optional kind: note, tip, important, warning, caution."
+      ]
+    }
+  ]
+}

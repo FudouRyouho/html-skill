@@ -1,0 +1,6 @@
+{
+  "type": "diagram",
+  "title": "Flow for the tabs example",
+  "textAlternative": "A request arrives.\nThe agent reads the skill.\nThe agent writes page.json and the component files.\nThe CLI validates the input.\nIf there is an error, the JSON is fixed and generation runs again, then the CLI validates again.\nOn success, a standalone HTML page is written.",
+  "source": "flowchart LR\n  A[Request] --> B[Agent reads the skill]\n  B --> C[Write page.json and component files]\n  C --> D{CLI validates}\n  D -->|Error| E[Fix the JSON and generate again]\n  E --> D\n  D -->|Success| F[Standalone HTML page]"
+}

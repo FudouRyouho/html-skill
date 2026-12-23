@@ -1,0 +1,33 @@
+{
+  "type": "section",
+  "title": "Minimum input",
+  "level": 2,
+  "content": [
+    {
+      "type": "paragraph",
+      "text": "These files are enough to generate the page. Put them in one directory."
+    },
+    {
+      "type": "paragraph",
+      "text": [
+        {
+          "code": "page.json"
+        }
+      ]
+    },
+    {
+      "ref": "min-1.json"
+    },
+    {
+      "type": "paragraph",
+      "text": [
+        {
+          "code": "table.json"
+        }
+      ]
+    },
+    {
+      "ref": "min-2.json"
+    }
+  ]
+}

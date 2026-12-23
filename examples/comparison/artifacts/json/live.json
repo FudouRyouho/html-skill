@@ -1,0 +1,10 @@
+{
+  "type": "section",
+  "title": "Live instance",
+  "level": 2,
+  "content": [
+    {
+      "ref": "demo.json"
+    }
+  ]
+}

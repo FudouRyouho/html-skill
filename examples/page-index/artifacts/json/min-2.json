@@ -1,0 +1,5 @@
+{
+  "type": "code",
+  "language": "json",
+  "source": "{\n  \"type\": \"section\",\n  \"title\": \"Hello\",\n  \"level\": 2,\n  \"content\": [\n    {\n      \"type\": \"paragraph\",\n      \"text\": \"One paragraph.\"\n    }\n  ]\n}"
+}

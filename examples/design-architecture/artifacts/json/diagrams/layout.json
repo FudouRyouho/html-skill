@@ -1,0 +1,6 @@
+{
+  "type": "diagram",
+  "title": "Zones of the page shell",
+  "textAlternative": "The page header spans the whole page.\nBelow it, the left zone holds the page index or stays empty.\nThe centre zone holds the components.\nThe right zone is reserved and empty.",
+  "source": "flowchart TB\n  H[Page header] --> L[Left zone: page index or empty]\n  H --> C[Centre zone: components]\n  H --> R[Right zone: reserved]"
+}

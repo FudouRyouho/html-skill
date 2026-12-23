@@ -1,0 +1,6 @@
+{
+  "type": "diagram",
+  "title": "Dependencies between the parts",
+  "textAlternative": "The agent reads the skill and writes the JSON files.\nThe generator reads the JSON files.\nThe generator imports the UI library.\nThe generator writes one HTML page.",
+  "source": "flowchart LR\n  S[Skill] --> J[JSON files]\n  J --> G[Generator]\n  U[UI library] --> G\n  G --> P[HTML page]"
+}
