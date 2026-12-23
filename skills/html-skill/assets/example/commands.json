@@ -1,0 +1,8 @@
+{
+  "type": "tabs",
+  "label": "Test commands",
+  "panels": [
+    { "label": "Shell", "content": [{ "ref": "test-shell.json" }] },
+    { "label": "Script", "content": [{ "ref": "test-script.json" }] }
+  ]
+}

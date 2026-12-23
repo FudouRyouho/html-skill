@@ -1,0 +1,6 @@
+{
+  "type": "diagram",
+  "title": "From change to release",
+  "textAlternative": "Open a pull request\nRun the tests\nIf they pass, merge and publish\nIf they fail, fix the change and run them again",
+  "source": "flowchart LR\n  A[Pull request] --> B{Tests pass?}\n  B -- yes --> C[Merge and publish]\n  B -- no --> D[Fix] --> B"
+}

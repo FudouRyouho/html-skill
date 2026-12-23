@@ -1,0 +1,52 @@
+# Input files
+
+Every file is one JSON object. "Text" below means a non-empty string, or an array of runs:
+`{ "text": "..." }`, `{ "code": "..." }`, `{ "link": "<anchor>", "text": "..." }`.
+
+## Manifest (`page.json`)
+
+| Field | Required | Value |
+| --- | --- | --- |
+| `title` | yes | Page title (the only level 1 heading) |
+| `components` | yes | Ordered list of ref strings |
+| `description` | no | Subtitle |
+| `lang` | no | Language tag, default `en` |
+| `theme` | no | `graphite-mono` (default), `violet-haven`, `petrol-brass`, `dusk-horizon`, `court-navy`, `ember-copper`, `glacial-cyan`, `neon-district`, `gilded-olive`, `crimson-red`, `peach-orchid-night`, `rose-cream`, `mint-meadow`, `cherry-pink`, `polar-navy`, `peach-orchid` |
+| `index`, `themePicker` | no | Boolean |
+
+## Components (each in its own file)
+
+| `type` | Required fields | Optional |
+| --- | --- | --- |
+| `section` | `title`, `level` (2-4), `content` | |
+| `note` | `label`, `body` (plain string) | `kind`: `note`, `tip`, `important`, `warning`, `caution` |
+| `code` | `language` (Highlight.js name or `plaintext`), `source` | |
+| `diagram` | `title`, `textAlternative`, `source` (Mermaid) | |
+| `table` | `caption`, `columns` (strings), `rows` | `rowHeaders`, `dividers`, `zebra`, `stickyFirstColumn` |
+| `comparison` | `caption`, `columns`, `rows` | `recommended` (column index, 1 or more), `dividers`, `zebra`, `stickyFirstColumn` |
+| `tabs` | `label`, `panels`: 2-4 of `{ "label", "content": [{ "ref" }] }` | |
+| `modal` | `title`, `triggerLabel`, `body`: `{ "ref": "<form file>" }` | |
+| `form` | `field`: `{ "label" }` | |
+
+### `section.content` blocks
+
+- `{ "type": "paragraph", "text": <text> }`
+- `{ "type": "list", "ordered": true|false, "items": [<text>, ...] }`
+- `{ "ref": "<component file>" }`
+
+### Table and comparison cells
+
+A cell is text, or `{ "span": 2, "cell": <text> }`. Spans in each row add up to the number of columns. In a comparison, column 0 holds the criteria and is never spanned (nor is column 0 of a table with `rowHeaders`).
+
+## Composition rules
+
+- Refs resolve from the manifest's directory, also inside sections, tabs and modals.
+- The first section is level 2. A level increases by at most 1. Sections do not nest; level gives the hierarchy.
+- `section` content accepts: note, code, diagram, table, comparison, modal, tabs.
+- A tabs panel accepts: note, code, diagram, table, comparison.
+- `form` is valid only as a modal body.
+- A link anchor is the section title in lower case, without accents, with other characters replaced by `-` (`"Cómo funciona"` -> `como-funciona`). A repeated title gets `-2`, `-3`.
+
+## Diagrams
+
+Allowed: `flowchart`/`graph`, `sequenceDiagram`, `classDiagram`, `stateDiagram`. Not allowed: `%%{` directives, front matter, `style`, `classDef`, `linkStyle`. The palette supplies the colours.

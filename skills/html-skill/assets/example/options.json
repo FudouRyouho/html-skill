@@ -1,0 +1,10 @@
+{
+  "type": "comparison",
+  "caption": "Merge strategies",
+  "columns": ["Criterion", "Merge commit", "Squash"],
+  "rows": [
+    ["History", "Keeps every commit", "One commit per change"],
+    ["Tests", { "span": 2, "cell": "Required before merging" }]
+  ],
+  "recommended": 1
+}

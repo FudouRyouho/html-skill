@@ -1,0 +1,10 @@
+{
+  "type": "section",
+  "title": "Flow",
+  "level": 2,
+  "content": [
+    { "ref": "diagram.json" },
+    { "ref": "commands.json" },
+    { "ref": "feedback.json" }
+  ]
+}
