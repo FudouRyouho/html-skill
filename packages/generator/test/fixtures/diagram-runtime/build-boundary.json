@@ -1,0 +1,6 @@
+{
+  "type": "diagram",
+  "title": "What happens at build time and what the reader receives",
+  "textAlternative": "Construction artifacts (manifest, component JSON and the canonical design assets) go into the generator.\nFor highlighted code the generator calls Highlight.js, and for diagrams it calls Mermaid; both are generation-time only.\nThe generator writes one HTML file.\nThe reader opens that file offline and never touches the generator, the engines or the construction artifacts.",
+  "source": "flowchart TD\n  M[Manifest and JSON] --> G[Generator, build time]\n  D[Design assets] --> G\n  G -->|code, diagrams| E[Highlight.js, Mermaid]\n  G --> O[One HTML file]\n  O --> R[Reader opens it offline]\n"
+}

@@ -8,6 +8,7 @@
     "build:contracts": "npm --prefix packages/ui run build:contracts",
     "build:index": "npm --prefix packages/ui run build:index",
     "build:validators": "npm --prefix packages/generator run build:validators",
+    "test:generator": "npm --prefix packages/generator run test",
     "typecheck": "npm --prefix packages/ui run typecheck",
     "typecheck:client": "npm --prefix packages/ui run typecheck:client"
   },

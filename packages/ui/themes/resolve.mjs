@@ -34,7 +34,7 @@ export function themeRoles(id = 'graphite-mono') {
 // declares one of those must fall back to the active palette/finish, not inherit a NAMED ancestor's. Only
 // meaningful where named [data-theme="x"]/[data-glass="x"] rules exist to compete with (resolveThemeWithVariants):
 // resolveTheme's own single-theme output has no named rule for anything to leak from, so it stays plain :root,
-// with no textual mention of any id other than the one selected (checked by tools/theme-selection.test.mjs and
+// with no textual mention of any id other than the one selected (checked by packages/generator/test/theme-selection.test.mjs and
 // packages/ui/dist.test.mjs: a page without the Theme Picker must not mention the other, unused palettes/finishes).
 const themeFallback = `[data-theme]${THEME_IDS.map((t) => `:not([data-theme="${t}"])`).join('')}`;
 const glassFallback = `[data-glass]${FINISHES.map(({ id: f }) => `:not([data-glass="${f}"])`).join('')}`;

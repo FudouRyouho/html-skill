@@ -1,0 +1,6 @@
+{
+  "type": "diagram",
+  "title": "Generator pipeline from manifest to atomic write",
+  "textAlternative": "The manifest is read and validated against the page schema.\nEach reference is then path-checked, read and validated against its component schema.\nComposition checks run over the whole set.\nIf any step fails the run stops with an error and the previous output is untouched.\nIf all pass, Highlight.js and Mermaid run lazily when needed.\nThe HTML is built in memory, written to a temporary file in the output directory and renamed over the output.",
+  "source": "flowchart TD\n  A[Read manifest] --> B{Page schema valid?}\n  B -->|no| ERR[Error, exit 1, previous output kept]\n  B -->|yes| C[Path-check and read each reference]\n  C --> D{Component schema valid?}\n  D -->|no| ERR\n  D -->|yes| E{Composition valid?}\n  E -->|no| ERR\n  E -->|yes| F[Run Highlight.js and Mermaid only if needed]\n  F --> G[Build HTML in memory]\n  G --> H[Write temporary file in output directory]\n  H --> I[Rename over the output]\n"
+}

@@ -1,0 +1,6 @@
+{
+  "type": "diagram",
+  "title": "The design allowlist boundary",
+  "textAlternative": "Inside design: tokens.css and components.css are always embedded.\nThe picker files (glass-effects and theme-picker) are embedded only when themePicker is true.\nThe navigation files are embedded only when index is true.\ndialog.js is embedded only when the page has a dialog (a modal or the theme picker).\ncopy.js is embedded only when the page has a code block.\nBoards, templates, components.js, patterns.css and other experiments have no path into the generated page.",
+  "source": "flowchart LR\n  subgraph design[design directory]\n    A[tokens.css, components.css]\n    P[picker files]\n    N[navigation files]\n    D[dialog.js]\n    C[copy.js]\n    E[Boards, templates, experiments]\n  end\n  A -->|always| OUT[Generated page]\n  P -->|picker flag| OUT\n  N -->|index flag| OUT\n  D -->|a dialog| OUT\n  C -->|a code block| OUT\n  E -.->|never| OUT\n"
+}

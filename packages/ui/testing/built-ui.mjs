@@ -52,7 +52,7 @@ export function builtUiFixture() {
         writeFileSync(to, text);
       } else copy(from, to);
     }
-    for (const path of [`${generator}/validators`, 'tools/generate.mjs']) copy(join(repo, path), join(layout, path));
+    for (const path of [`${generator}/validators`, `${generator}/cli.mjs`]) copy(join(repo, path), join(layout, path));
     writeFileSync(join(layout, 'reject-generator-deps.mjs'), String.raw`
       import { registerHooks } from 'node:module';
       const forbidden = /(?:\.contract\.mjs(?:$|[?#])|\/node_modules\/(?:@sinclair\/typebox|ajv)\/)/;

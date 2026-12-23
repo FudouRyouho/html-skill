@@ -35,3 +35,7 @@ See [`docs/generation.md`](docs/generation.md) for the pinned Highlight.js/Merma
 ## Status
 
 Only `packages/`, `package.json`, `package-lock.json`, `AGENTS.md` and `.gitignore` are version-controlled; `design/`, `docs/`, `odd/`, `tools/`, `schemas/`, `pending/` and `examples/` are intentionally local-only. Check `odd/tasks/*.md` for what's done and what's open on any given feature.
+
+## License
+
+MIT, see [LICENSE](LICENSE).

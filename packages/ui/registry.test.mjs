@@ -55,8 +55,8 @@ test('the registry reports all invalid component folders and references in one e
 });
 
 test('page blocks are the types accepted for composition references', () => {
-  const page = JSON.parse(read('../../schemas/page.schema.json'));
-  const section = JSON.parse(read('../../schemas/section.schema.json'));
+  const page = JSON.parse(read('../generator/schemas/page.schema.json'));
+  const section = JSON.parse(read('../generator/schemas/section.schema.json'));
   assert.deepEqual(page.properties.components.items, { type: 'string', minLength: 1 });
   const blockRef = section.properties.content.items.$ref;
   const block = blockRef.slice(2).split('/').reduce((schema, key) => schema[key], section);
@@ -64,7 +64,7 @@ test('page blocks are the types accepted for composition references', () => {
   const described = reference.properties.ref.description.match(/to a (.+)\.$/)[1].split(/, | or /);
   // Composition schemas only validate reference shape; the section description omits the newer
   // Comparison type. Since the pipeline derives its validator dispatch from the registry (generator step 1), the registry's
-  // page blocks ARE the accepted set: tools/pipeline-registry.test.mjs proves acceptance through the CLI, and this test pins that
+  // page blocks ARE the accepted set: packages/generator/test/pipeline-registry.test.mjs proves acceptance through the CLI, and this test pins that
   // the pipeline no longer keeps a second list and that every documented reference type is a registered block.
   const blocks = loadRegistry().pageBlocks();
   const pipeline = read('../generator/pipeline.mjs');
