@@ -79,7 +79,7 @@ function finalize(stage, registry) {
   }
   const source = JSON.parse(readFileSync(local('package.json'), 'utf8'));
   writeFileSync(join(stage, 'package.json'), JSON.stringify({
-    name: '@html-skill/ui', version: '0.0.0', private: true,
+    name: '@html-skill/ui', version: source.version, private: true,
     exports: {
       '.': { types: './index.d.mts', import: './index.mjs' },
       './tabs': { types: './components/tabs/tabs.d.mts', import: './components/tabs/tabs.mjs' },
