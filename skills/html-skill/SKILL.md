@@ -17,7 +17,7 @@ Use to turn structured content (explanations, reports, comparisons, design notes
 - Text is plain text. HTML and Markdown are not interpreted.
 - Keep every referenced file inside the manifest's directory. Refs are relative `.json` paths with `/`, without `.` or `..`.
 - Use only the fields in `references/components.md`; unknown fields are rejected.
-- A diagram `textAlternative` states the whole flow, every branch, one step per line.
+- A diagram `textAlternative` states the whole flow, every branch, one step per line. Readers see it below the drawing, so write it for them.
 - Never hand-edit the output. Fix the JSON and generate again.
 
 ## Decision Gates
@@ -48,10 +48,15 @@ Use to turn structured content (explanations, reports, comparisons, design notes
    `node packages/generator/cli.mjs <dir>/page.json <output.html>`
 4. Exit 0 prints nothing; exit 2 is a usage error. On exit 1 read `error [kind] file /pointer: message` and fix that field. `[schema]` errors name the file on the first line and list `/pointer: message` lines below: start with the deepest pointer.
 5. Code (other than `plaintext`) and diagrams need the dependencies of `packages/generator`; diagrams also need an installed Chrome, Edge or Chromium. If one is missing, report it and ask before running `npm install` there.
+6. Look at the page. Exit 0 does not check the layout. Open the output in a browser at desktop width and at about 375 px, and check:
+   - Tables: no cut-off column on desktop, no column squeezed to a few words per line. Fix with fewer columns or shorter cells. On a phone a wide table scrolls sideways; only fewer columns avoid it (two usually fit).
+   - Diagrams: labels readable at both widths. Fix with fewer nodes across or shorter labels.
+   - Text: no leftover wording in another language.
+   Fix the JSON, generate again and look again in a new tab: an open one may keep the old page. Without a browser tool, say that the page was not checked visually.
 
 ## Output Contract
 
-Return: the output path, the input directory, the command result, content you could not express with these components, and any friction with this skill (unclear rule, unexpected error).
+Return: the output path, the input directory, the command result, what the visual check covered (widths, fixes) or that it was not done, content you could not express with these components, and any friction with this skill (unclear rule, unexpected error).
 
 ## References
 
