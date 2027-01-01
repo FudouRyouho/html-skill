@@ -9,9 +9,9 @@ function confirm(){
 // @ts-expect-error The guard checks input before confirm can run.
 var v=input.value.trim();
 // @ts-expect-error The guard checks err and input before confirm can run.
-if(!v){err.textContent="Enter a value to continue.";err.hidden=false;input.setAttribute("aria-invalid","true");input.focus({preventScroll:true});return;}
+if(!v){err.textContent=host.getAttribute("data-wlg-required")||"Enter a value to continue.";err.hidden=false;input.setAttribute("aria-invalid","true");input.focus({preventScroll:true});return;}
 // @ts-expect-error The guard checks res before confirm can run.
-res.textContent="Confirmed: "+v;
+res.textContent=(host.getAttribute("data-wlg-confirmed")||"Confirmed:")+" "+v;
 // @ts-expect-error The guard checks dlg before confirm can run.
 WLGDialog.close(dlg,"confirm");
 }

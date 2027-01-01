@@ -1,8 +1,9 @@
+import { labelsFor } from "../../labels.mts";
 import { escape } from "../../util.mts";
 import type { TrustedHtml } from "../../util.mts";
 import type { Diagram } from "./diagram.contract.mts";
 
-type Ctx = { n: number; svg: TrustedHtml; hash: string; digest: string };
+type Ctx = { n: number; svg: TrustedHtml; hash: string; digest: string; lang?: string };
 
 /** Split on line breaks and drop hand-typed numbering because the list numbers itself. */
 export function alternativeItems(text: string): string[] {
@@ -16,5 +17,5 @@ export function render(c: Pick<Diagram, "title" | "textAlternative">, ctx: Ctx):
   const cap = `diagram-${ctx.n}-caption`;
   const txt = `diagram-${ctx.n}-text`;
   const items = alternativeItems(c.textAlternative).map((t) => `<li>${escape(t)}</li>`).join("");
-  return `<figure class="wlg-figure" data-wlg-diagram-hash="${ctx.hash}" data-wlg-svg-digest="${ctx.digest}"><div class="wlg-figure__art">${ctx.svg}</div><figcaption id="${cap}">${escape(c.title)}</figcaption><p class="wlg-label" id="${txt}-label">Text alternative</p><ol class="wlg-figure__alt" id="${txt}" aria-labelledby="${txt}-label">${items}</ol></figure>`;
+  return `<figure class="wlg-figure" data-wlg-diagram-hash="${ctx.hash}" data-wlg-svg-digest="${ctx.digest}"><div class="wlg-figure__art">${ctx.svg}</div><figcaption id="${cap}">${escape(c.title)}</figcaption><p class="wlg-label" id="${txt}-label">${labelsFor(ctx.lang).textAlternative}</p><ol class="wlg-figure__alt" id="${txt}" aria-labelledby="${txt}-label">${items}</ol></figure>`;
 }

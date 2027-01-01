@@ -1,4 +1,4 @@
-// Code component renderer (TypeScript: the only runtime import is ../../util.mts). `render(data, ctx)` takes validated Code data ({ type, language, source }) and returns the markup;
+// Code component renderer (TypeScript: the only runtime imports are ../../util.mts and ../../labels.mts). `render(data, ctx)` takes validated Code data ({ type, language, source }) and returns the markup;
 // the style is code.css (the single copy of every Code rule). ctx.n is the 1-based common placement number (the id is `wlg-code-<n>`); ctx.highlighted is the OPTIONAL
 // already-highlighted inner HTML of `source` supplied by the generator (Highlight.js runs in the generator, not here): when it is absent the source is shown as plain escaped text.
 // "plaintext" never uses ctx.highlighted.
@@ -10,11 +10,12 @@
 // is hidden without JavaScript by code.css (html:not(.wlg-js)), so it carries no `hidden` attribute. Highlighted token colours come from the `--syntax-*` mapping in code.css; no
 // Highlight.js stylesheet is shipped.
 
+import { clientLabels, labelsFor } from "../../labels.mts";
 import { escape, jsonForScript } from "../../util.mts";
 import type { TrustedHtml } from "../../util.mts";
 import type { Code } from "./code.contract.mts";
 
-type Ctx = { n: number; highlighted?: TrustedHtml };
+type Ctx = { n: number; highlighted?: TrustedHtml; lang?: string };
 
 // The ONE small fixed display map for the language label of a code block (always shown, human readable).
 // Keys are the Highlight.js names and aliases that documents use; an unknown key falls back to itself with its first letter capitalised.
@@ -43,6 +44,8 @@ export function render(c: Code, ctx: Ctx): string {
   const inner = plain || ctx.highlighted === undefined ? escape(c.source) : ctx.highlighted;
   const cls = plain ? "language-plaintext" : `hljs language-${escape(c.language)}`;
   const id = `wlg-code-${ctx.n}`;
-  const label = escape(languageLabel(c.language));
-  return `<div class="wlg-code"><div class="wlg-code__bar"><span class="wlg-label">${label}</span><button type="button" class="wlg-button wlg-code__copy" data-wlg-copy="#${id}" aria-label="Copy ${label}">Copy</button><span class="wlg-label" role="status" data-wlg-copy-status></span></div><pre tabindex="0" role="group" aria-label="${label}"><code id="${id}" class="${cls}">${inner}</code></pre><script type="application/json" class="code-source">${jsonForScript(c.source)}</script></div>`;
+  const t = labelsFor(ctx.lang);
+  const label = plain ? t.plainText : escape(languageLabel(c.language));
+  const client = clientLabels(t, { "data-wlg-copied": "copied", "data-wlg-copy-failed": "copyFailed" });
+  return `<div class="wlg-code"><div class="wlg-code__bar"><span class="wlg-label">${label}</span><button type="button" class="wlg-button wlg-code__copy" data-wlg-copy="#${id}"${client} aria-label="${t.copy} ${label}">${t.copy}</button><span class="wlg-label" role="status" data-wlg-copy-status></span></div><pre tabindex="0" role="group" aria-label="${label}"><code id="${id}" class="${cls}">${inner}</code></pre><script type="application/json" class="code-source">${jsonForScript(c.source)}</script></div>`;
 }

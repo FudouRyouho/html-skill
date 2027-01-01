@@ -93,7 +93,7 @@ test('renderer and contract keep their runtime and type-only dependencies separa
     assert.doesNotMatch(code, /\bimport\s*\(|\brequire\s*\(|node:|readFileSync|\bfetch\s*\(|tools\/|design\//);
     return [...code.matchAll(/^\s*import\s+(type\s+)?[^'"]*['"]([^'"]+)['"]/gm)].map(m => [Boolean(m[1]), m[2]]);
   };
-  assert.deepEqual(imports('./diagram.mts'), [[false, '../../util.mts'], [true, '../../util.mts'], [true, './diagram.contract.mts']]);
+  assert.deepEqual(imports('./diagram.mts'), [[false, '../../labels.mts'], [false, '../../util.mts'], [true, '../../util.mts'], [true, './diagram.contract.mts']]);
   assert.deepEqual(imports('./diagram.contract.mts'), [[false, '@sinclair/typebox'], [true, '@sinclair/typebox']]);
 });
 

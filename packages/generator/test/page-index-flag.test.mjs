@@ -181,3 +181,23 @@ test("the page-index component assets are read through the component loaders wit
   assert.throws(() => loadNavigationAssets(join(base, "missing")), DesignAssetError);
 });
 
+
+test("built-in labels follow the page language through the public command: index, theme picker, copy button, modal and tab content", () => {
+  const files = {
+    "s.json": { type: "section", title: "Inicio", level: 2, content: [{ ref: "code.json" }, { ref: "modal.json" }, { ref: "tabs.json" }] },
+    "code.json": { type: "code", language: "plaintext", source: "x" },
+    "modal.json": { type: "modal", title: "Nombre", triggerLabel: "Abrir", body: { ref: "form.json" } },
+    "form.json": { type: "form", field: { label: "Nombre" } },
+    "tabs.json": { type: "tabs", label: "Vistas", panels: [{ label: "A", content: [{ ref: "code.json" }] }, { label: "B", content: [{ ref: "code.json" }] }] },
+  };
+  const page = { index: true, themePicker: true };
+  const markup = (d) => readFileSync(d.out, "utf8").replace(/<(script|style)\b[^]*?<\/\1>/g, "");
+  const render = (lang) => { const d = doc({ ...page, ...(lang ? { lang } : {}) }, files, ["s.json"]); const r = run(d); assert.equal(r.status, 0, r.stderr); return markup(d); };
+  const es = render("es-AR");
+  for (const text of [">En esta página<", ">Índice<", 'aria-label="Cambiar tema"', ">Cancelar<", ">Confirmar<", 'aria-label="Cerrar diálogo"']) assert.ok(es.includes(text), text);
+  assert.equal(es.split(">Copiar</button>").length - 1, 3, "the code blocks inside tabs follow the language too");
+  for (const text of [">On this page<", ">Page index<", ">Copy<", ">Cancel<", ">Confirm<", "Close dialog", "Change theme", "Plain text"]) assert.ok(!es.includes(text), text);
+  const en = render();
+  assert.ok(en.includes(">On this page<") && !/data-wlg-(copied|copy-failed|required|confirmed)|data-tp-(same|preview)/.test(en), "an English page carries no client text");
+  assert.equal(render("fr").replace('lang="fr"', 'lang="en"'), en, "a language without a table keeps the English labels");
+});

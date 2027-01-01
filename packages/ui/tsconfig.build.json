@@ -16,6 +16,7 @@
     "registry.mts",
     "manifest.mts",
     "util.mts",
+    "labels.mts",
     "tree.mts",
     "render-tree.mts",
     "document.mts",

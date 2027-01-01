@@ -273,7 +273,7 @@ test("S1: script and style are only emitted when a feature needs them", () => {
   const m = doc(FILES, ["n/note.json", "m/a.json"]);
   const mh = built(m);
   assert.equal(count(mh, "<script>"), 2, "the shared dialog script and the modal form script");
-  assert.equal(count(mh, '"Confirmed: "'), 1);
+  assert.equal(count(mh, '"Confirmed:"'), 1);
   assert.doesNotMatch(mh, /code-source|navigator\.clipboard/);
 });
 

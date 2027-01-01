@@ -15,7 +15,7 @@ Inside an array every item is a run object, never a bare string:
 | `title` | yes | Page title (the only level 1 heading) |
 | `components` | yes | Ordered list of ref strings |
 | `description` | no | Subtitle |
-| `lang` | no | Language tag, default `en` |
+| `lang` | no | Language tag, default `en`. Built-in labels (page index, copy button, dialogs, theme picker, diagram text) exist in `en` and `es`; any other language shows them in English |
 | `theme` | no | `graphite-mono` (default), `violet-haven`, `petrol-brass`, `dusk-horizon`, `court-navy`, `ember-copper`, `glacial-cyan`, `neon-district`, `gilded-olive`, `crimson-red`, `peach-orchid-night`, `rose-cream`, `mint-meadow`, `cherry-pink`, `polar-navy`, `peach-orchid` |
 | `index`, `themePicker` | no | Boolean |
 

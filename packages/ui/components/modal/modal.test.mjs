@@ -87,7 +87,7 @@ test('the dialog follows the shared dialog contract: close icon, glass hook, no 
   assert.ok(html.includes('<button type="button" class="modal-confirm wlg-button wlg-button--primary">Confirm</button>'));
   assert.ok(html.includes('<p class="modal-error" id="modal-1-error" role="alert" hidden></p>'), 'the error text is set by the script, never in the markup');
   assert.ok(js.includes('"Enter a value to continue."'));
-  assert.ok(js.includes('"Confirmed: "+v'));
+  assert.ok(js.includes('"Confirmed:")+" "+v'));
   assert.doesNotMatch(js + html, /Confirmed locally|Nothing was sent|Enter a name to continue/);
 });
 
@@ -117,8 +117,8 @@ function checkImports(source, expected) {
   assert.doesNotMatch(code, /\bimport\s*\(|\brequire\s*\(|node:|readFileSync|\bfetch\s*\(|tools\/|design\//);
 }
 
-test('renderer imports only util at runtime and Modal as a type', () => {
-  checkImports(source, [[false, '../../util.mts'], [true, './modal.contract.mts']]);
+test('renderer imports only util and labels at runtime and Modal as a type', () => {
+  checkImports(source, [[false, '../../labels.mts'], [false, '../../util.mts'], [true, './modal.contract.mts']]);
 });
 
 test('contract reuses Form schema', () => {

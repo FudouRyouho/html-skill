@@ -7,6 +7,8 @@ export { defineManifest } from './manifest.mts';
 export type { ComponentManifest } from './manifest.mts';
 export { escape, jsonForScript, trustedHtml } from './util.mts';
 export type { TrustedHtml } from './util.mts';
+export { labelsFor } from './labels.mts';
+export type { Labels } from './labels.mts';
 export { BUILTIN_COMPONENTS, catalogFrom, validateTree } from './tree.mts';
 export type { Catalog, Node, TreeIssue } from './tree.mts';
 export { renderTree } from './render-tree.mts';

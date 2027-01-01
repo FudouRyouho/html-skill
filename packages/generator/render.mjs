@@ -167,8 +167,8 @@ export function renderPage(page, components, highlight, diagrams, design = loadD
   const anchors = assignAnchors(sections.map((s) => s.title));
   let sectionNo = 0;
   const body = renderTree(buildTree({ page, components }), {
-    renderLeaf: (c, n) => blockRenderers.get(c.type)(c, contexts.get(c.type)(n, n - 1)),
-    renderComposite: (node, n, renderChild) => renderers.get(node.type)(node, { n, renderChild }),
+    renderLeaf: (c, n) => blockRenderers.get(c.type)(c, { ...contexts.get(c.type)(n, n - 1), lang }),
+    renderComposite: (node, n, renderChild) => renderers.get(node.type)(node, { n, renderChild, lang }),
     renderSectionContent,
     renderSection: (section, parts) => renderSectionParts(section, anchors[sectionNo++], parts),
   }, { separator: "\n" });
@@ -177,9 +177,9 @@ export function renderPage(page, components, highlight, diagrams, design = loadD
   return documentRender({
     lang: escapeHtml(lang), title: escapeHtml(page.title),
     description: page.description ? escapeHtml(page.description) : undefined, designCss, css,
-    pickerMarkup: picker ? `${picker.markup(page.title, page.theme)}\n` : "",
+    pickerMarkup: picker ? `${picker.markup(page.title, page.theme, lang)}\n` : "",
     body,
-    index: navigation ? pageIndexRender({ entries: indexEntries(sections, anchors) }) : undefined,
+    index: navigation ? pageIndexRender({ entries: indexEntries(sections, anchors) }, { lang }) : undefined,
     scripts: script,
   });
 }
