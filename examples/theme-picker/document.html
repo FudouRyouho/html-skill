@@ -1125,6 +1125,7 @@ html:not(.wlg-js) .tp-trigger{display:none}
  *             Failure (no clipboard API, insecure context, rejected write): the target's text is selected so Ctrl+C works, and the status says
  *             "Clipboard blocked: code selected, press Ctrl+C"; the button text does not change; the status is emptied after 1800 ms too.
  *             One timer per button: a second click restarts the countdown.
+ *   Language  The texts above are English. data-wlg-copied and data-wlg-copy-failed on the button replace them (the renderer sets them from the page language).
  *   Events    None. Nothing is sent, stored or fetched.
  *   API       WLGCopy.init(scope?) wires every [data-wlg-copy] in scope (idempotent). The script also runs init() on its own when loaded.
  */
@@ -1211,6 +1212,7 @@ html:not(.wlg-js) .tp-trigger{display:none}
       // @ts-expect-error The button is expected to have a parent when outside .wlg-code.
       var status = (block || button.parentNode).querySelector('[data-wlg-copy-status]');
       var label = button.textContent;
+      var copied = button.getAttribute('data-wlg-copied') || 'Copied';
       /** @type {ReturnType<typeof setTimeout> | null} */
       var timer = null;
       /**
@@ -1226,8 +1228,8 @@ html:not(.wlg-js) .tp-trigger{display:none}
       }
       button.addEventListener('click', function () {
         write(payload(block, /** @type {Element} */ (target))).then(
-          function () { say('Copied', 'Copied'); },
-          function () { selectText(/** @type {Element} */ (target)); say(null, FAILED); }
+          function () { say(copied, copied); },
+          function () { selectText(/** @type {Element} */ (target)); say(null, button.getAttribute('data-wlg-copy-failed') || FAILED); }
         );
       });
     });
@@ -1492,7 +1494,7 @@ html:not(.wlg-js) .tp-trigger{display:none}
   function sync(state) { AXES.forEach(function (axis) { input(axis, state[axis]).checked = true; }); }
   function describe() {
     var now = current();
-    if (note) note.textContent = now.theme === applied.theme && now.glass === applied.glass ? 'Matches the applied theme' : 'Preview, not applied yet: ' + text(now);
+    if (note) note.textContent = now.theme === applied.theme && now.glass === applied.glass ? dlg.getAttribute('data-tp-same') || 'Matches the applied theme' : (dlg.getAttribute('data-tp-preview') || 'Preview, not applied yet:') + ' ' + text(now);
   }
   // Restore what the document had: an attribute it started without is removed again, not written with the default value.
   function restore() { AXES.forEach(function (axis) { if (attrs[axis] === null) root.removeAttribute('data-' + axis); else root.setAttribute('data-' + axis, attrs[axis]); }); }

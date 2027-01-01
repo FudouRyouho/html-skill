@@ -15,6 +15,7 @@
  *             Failure (no clipboard API, insecure context, rejected write): the target's text is selected so Ctrl+C works, and the status says
  *             "Clipboard blocked: code selected, press Ctrl+C"; the button text does not change; the status is emptied after 1800 ms too.
  *             One timer per button: a second click restarts the countdown.
+ *   Language  The texts above are English. data-wlg-copied and data-wlg-copy-failed on the button replace them (the renderer sets them from the page language).
  *   Events    None. Nothing is sent, stored or fetched.
  *   API       WLGCopy.init(scope?) wires every [data-wlg-copy] in scope (idempotent). The script also runs init() on its own when loaded.
  */
@@ -101,6 +102,7 @@
       // @ts-expect-error The button is expected to have a parent when outside .wlg-code.
       var status = (block || button.parentNode).querySelector('[data-wlg-copy-status]');
       var label = button.textContent;
+      var copied = button.getAttribute('data-wlg-copied') || 'Copied';
       /** @type {ReturnType<typeof setTimeout> | null} */
       var timer = null;
       /**
@@ -116,8 +118,8 @@
       }
       button.addEventListener('click', function () {
         write(payload(block, /** @type {Element} */ (target))).then(
-          function () { say('Copied', 'Copied'); },
-          function () { selectText(/** @type {Element} */ (target)); say(null, FAILED); }
+          function () { say(copied, copied); },
+          function () { selectText(/** @type {Element} */ (target)); say(null, button.getAttribute('data-wlg-copy-failed') || FAILED); }
         );
       });
     });

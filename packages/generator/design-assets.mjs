@@ -221,8 +221,8 @@ export function loadCopyAssets(dir = UI_ASSET_DIR) {
 }
 
 /**
- * Loads the Theme Picker assets. @returns {Promise<{css:{name,css}[], js:{name,js}[], markup:(title:string)=>string}>}
- * `markup(title)` is the picker header + dialog for that page title.
+ * Loads the Theme Picker assets. @returns {Promise<{css:{name,css}[], js:{name,js}[], markup:(title:string, theme?:string, lang?:string)=>string}>}
+ * `markup(title, theme, lang)` is the picker header + dialog for that page title, with its fixed texts in the page language.
  */
 export async function loadPickerAssets(uiDir = UI_ASSET_DIR) {
   const manifests = pickerComponents.map((name) => registry.components.get(name));
@@ -237,11 +237,11 @@ export async function loadPickerAssets(uiDir = UI_ASSET_DIR) {
     throw new DesignAssetError(pickerModule, `cannot load the Theme Picker markup module (${e.code ?? e.message})`);
   }
   const palettes = paletteOptions();
-  return { css, js, markup: (title, theme = "graphite-mono") => {
+  return { css, js, markup: (title, theme = "graphite-mono", lang = undefined) => {
     const selected = palettes.find((p) => p.id === theme);
     if (!selected) throw new Error(`Unknown picker theme ${JSON.stringify(theme)}`);
     const cards = (scheme) => palettes.filter((p) => p.scheme === scheme)
       .map((p) => mod.paletteCard({ ...p, selected: p.id === theme })).join("\n");
-    return mod.themePicker(title, cards, selected.name);
+    return mod.themePicker(title, cards, selected.name, lang);
   } };
 }

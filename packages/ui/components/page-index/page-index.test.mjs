@@ -95,9 +95,9 @@ const importBindings = (code) => [...code.matchAll(/^\s*import\s+([^'";]+?)\s+fr
 const stripLineComments = (code) => code.replace(/^\s*\/\/.*$/gm, '');
 const otherImports = /\bimport\s*[("'`]|\brequire\s*\(/;
 
-test('renderer imports only escape at runtime and PageIndex as a type', () => {
+test('renderer imports only escape and the labels at runtime and PageIndex as a type', () => {
   const code = stripLineComments(source);
-  assert.deepEqual(importBindings(code), [['{ escape as esc }', '../../util.mts'], ['type { PageIndex }', './page-index.contract.mts']]);
+  assert.deepEqual(importBindings(code), [['{ labelsFor }', '../../labels.mts'], ['{ escape as esc }', '../../util.mts'], ['type { PageIndex }', './page-index.contract.mts']]);
   assert.doesNotMatch(code, otherImports);
   assert.doesNotMatch(code, /node:|typebox|readFileSync|\bfetch\s*\(|tools\/|design\//);
 });

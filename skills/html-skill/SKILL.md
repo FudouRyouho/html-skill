@@ -38,6 +38,7 @@ Use to turn structured content (explanations, reports, comparisons, design notes
 | Navigation in a long page | `"index": true` (needs a level 2 or 3 section) |
 | Reader switches palette | `"themePicker": true` |
 | Fixed palette | `"theme"` |
+| Page not in English | `"lang"`: the built-in labels follow it (English and Spanish; any other language shows them in English) |
 
 ## Execution Steps
 

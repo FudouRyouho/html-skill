@@ -154,6 +154,7 @@ test("the UI Picker assets enforce the same offline checks as the canonical styl
   const component = (f) => f.startsWith("theme-picker.") ? "theme-picker" : "glass-effects";
   const file = (root, f) => join(root, "components", component(f), f);
   for (const name of ["theme-picker", "glass-effects"]) cpSync(join(UI_ASSET_DIR, "components", name), join(uiDir, "components", name), { recursive: true });
+  cpSync(join(UI_ASSET_DIR, "labels.mts"), join(uiDir, "labels.mts"));
   const real = (f) => readFileSync(file(UI_ASSET_DIR, f), "utf8");
   const seed = (override = {}) => {
     for (const f of OPTIONAL_PICKER_ASSETS) writeFileSync(file(uiDir, f), override[f] ?? real(f));

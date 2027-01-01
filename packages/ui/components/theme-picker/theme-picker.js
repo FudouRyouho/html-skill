@@ -33,7 +33,7 @@
   function sync(state) { AXES.forEach(function (axis) { input(axis, state[axis]).checked = true; }); }
   function describe() {
     var now = current();
-    if (note) note.textContent = now.theme === applied.theme && now.glass === applied.glass ? 'Matches the applied theme' : 'Preview, not applied yet: ' + text(now);
+    if (note) note.textContent = now.theme === applied.theme && now.glass === applied.glass ? dlg.getAttribute('data-tp-same') || 'Matches the applied theme' : (dlg.getAttribute('data-tp-preview') || 'Preview, not applied yet:') + ' ' + text(now);
   }
   // Restore what the document had: an attribute it started without is removed again, not written with the default value.
   function restore() { AXES.forEach(function (axis) { if (attrs[axis] === null) root.removeAttribute('data-' + axis); else root.setAttribute('data-' + axis, attrs[axis]); }); }

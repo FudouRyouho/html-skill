@@ -158,6 +158,7 @@ test('renderer and contract have only their declared dependencies', () => {
     assert.doesNotMatch(code, /\bimport\s*\(|\brequire\s*\(|node:|readFileSync|\bfetch\s*\(|tools\/|design\//);
   };
   checkImports(source, [
+    ['{ clientLabels, labelsFor }', '../../labels.mts'],
     ['{ escape, jsonForScript }', '../../util.mts'],
     ['type { TrustedHtml }', '../../util.mts'],
     ['type { Code }', './code.contract.mts'],
