@@ -10,7 +10,7 @@ import { generate } from "../pipeline.mjs";
 
 const doc = await readFile(new URL("../../../skills/html-skill/references/components.md", import.meta.url), "utf8");
 const table = doc.split(/^## Themes\r?$/m)[1]?.split(/^## /m)[0] ?? "";
-const rows = [...table.matchAll(/^\| `([^`]+)`( \(default\))? \| ([^|]+?) \|/gm)].map(([, id, mark, scheme]) => ({ id, scheme, isDefault: Boolean(mark) }));
+const rows = [...table.matchAll(/^\| `([^`]+)`( \(default\))? \| (dark|light) \|/gm)].map(([, id, mark, scheme]) => ({ id, scheme, isDefault: Boolean(mark) }));
 
 test("the Themes table has exactly the ids and schemes of the catalog", () => {
   const pairs = (list) => list.map(({ id, scheme }) => `${id} ${scheme}`).sort();
