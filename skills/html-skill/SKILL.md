@@ -43,9 +43,9 @@ Use to turn structured content (explanations, reports, comparisons, design notes
 
 ## Execution Steps
 
-1. Close the idea: follow `references/closing-the-idea.md`. At most two short rounds of questions: reader, key concepts with their limits, and look; then an outline with one finished example. Skip what the request already settles.
+1. Close the idea: follow `references/closing-the-idea.md`. At most two short rounds of questions: reader, key concepts with their limits, look, and where the files go; then an outline with one finished example. Skip what the request already settles; a request about content does not settle the look or the folder.
 2. Read `references/components.md`. For a starting layout, copy `assets/example/`.
-3. Write `page.json` and one JSON file per referenced component in a new directory.
+3. Write `page.json` and one JSON file per referenced component in the folder agreed in step 1.
 4. From the html-skill repository root run:
    `node packages/generator/cli.mjs <dir>/page.json <output.html>`
 5. Exit 0 prints nothing; exit 2 is a usage error. On exit 1 read `error [kind] file /pointer: message` and fix that field. `[schema]` errors name the file on the first line and list `/pointer: message` lines below: start with the deepest pointer.
