@@ -63,6 +63,7 @@ Components read semantic colour roles such as `--paper`, `--ink` and `--accent`.
 | Change | Then run |
 | --- | --- |
 | A component contract | `npm run build:contracts`, then `npm run build:validators` |
+| A generator engine version | `npm run build:vendor` in `packages/generator`, and commit `vendor/` |
 | Anything in a package | The [tests](../README.md#tests) |
 | Output of a component | Regenerate the affected `examples/*/document.html` |
 | An example's JSON | `node packages/generator/example-readmes.mjs`, to rewrite its README |

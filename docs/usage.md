@@ -7,11 +7,10 @@ One command turns a folder of JSON files into one offline HTML file. The reader 
 Run from the repository root with Node.js 24 or later.
 
 ```sh
-npm --prefix packages/generator install
 node packages/generator/cli.mjs examples/section/artifacts/json/page.json section.html
 ```
 
-Success prints nothing and writes the file. The examples contain highlighted code, so they need the install step; a page without diagrams or highlighted code does not.
+Success prints nothing and writes the file. There is nothing to install: the engines for highlighted code and diagrams ship in `packages/generator/vendor/`. Diagrams also need an installed Chrome, Edge or Chromium.
 
 ## Write the input
 

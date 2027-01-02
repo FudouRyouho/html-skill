@@ -5,7 +5,7 @@
   "content": [
     {
       "type": "paragraph",
-      "text": "Highlight.js, Mermaid and puppeteer are generation-time dependencies of the generator; none of them ships in the page. Diagrams also need an installed Chrome, Edge or Chromium."
+      "text": "Highlight.js, Mermaid and puppeteer are generation-time engines, committed in the generator's vendor/ directory, so regenerating needs no install; none of them ships in the page. Diagrams also need an installed Chrome, Edge or Chromium."
     },
     {
       "ref": "code/regenerate.json"

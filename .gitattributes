@@ -1,0 +1,2 @@
+# Built by packages/generator/build-vendor.mjs: kept byte for byte on every system.
+packages/generator/vendor/** -text

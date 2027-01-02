@@ -1,5 +1,5 @@
 // Resolution of the generation-time tools: the generator's own pinned installs by default, optional overrides, and the system browser search.
-// Engine-free in the sense that nothing is rendered; the default-install tests need `npm install` to have been run in packages/generator.
+// Engine-free in the sense that nothing is rendered; the default tests use the committed vendor/ directory.
 // Run: node --test packages/generator/test/tools-resolution.test.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -42,11 +42,11 @@ test("with no browser installed the search reports every location it probed and 
   assert.ok(!probed.some((p) => p.startsWith("/tmp/evil")));
 });
 
-test("locateTools without overrides uses the generator's own pinned install and the browser the search found", async () => {
+test("locateTools without overrides uses the vendored engines and the browser the search found", async () => {
   const tools = await locateTools({}, { findBrowser: async () => ({ browser: process.execPath, tried: [process.execPath] }) });
   assert.deepEqual(tools.versions, { cli: PINNED_CLI, mermaid: PINNED_MERMAID });
   assert.equal(tools.browser, process.execPath);
-  assert.match(tools.cli.replaceAll("\\", "/"), /packages\/generator\/node_modules\/@mermaid-js\/mermaid-cli\/src\/cli\.js$/);
+  assert.match(tools.cli.replaceAll("\\", "/"), /packages\/generator\/render-diagram\.mjs$/);
 });
 
 test("locateTools without a browser says where it looked and how to override", async () => {
@@ -72,7 +72,7 @@ test("an override directory without the pinned install is rejected naming the ov
   );
 });
 
-test("Highlight.js loads from the generator's own install by default and highlights", async () => {
+test("Highlight.js loads from vendor/ by default and highlights", async () => {
   const engine = await loadHighlighter({});
   assert.equal(engine.version, PINNED_HLJS);
   assert.match(engine.highlight("javascript", "const a = 1;"), /<span class="hljs-keyword">const<\/span>/);
