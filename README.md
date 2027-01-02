@@ -21,7 +21,7 @@ html-skill turns reports, explanations, comparisons and design notes into a sing
 
 | | |
 | --- | --- |
-| **[Diagram](examples/diagram/)**: flowcharts, sequences, classes and states<br>![Diagram of a page header connected to three zones](docs/images/diagram.png) | **[Code](examples/code/)**: highlighted, with a copy button<br>![Highlighted JSON with a copy button](docs/images/code.png) |
+| **[Diagram](examples/diagram/)**: flowcharts, sequences, classes and states<br>![State diagram of a document going from draft through review to published](docs/images/diagram.png) | **[Code](examples/code/)**: highlighted, with a copy button<br>![Highlighted JavaScript with a copy button](docs/images/code.png) |
 | **[Comparison](examples/comparison/)**: options against the same criteria<br>![Comparison table with the recommended column highlighted](docs/images/comparison.png) | **[Tabs](examples/tabs/)**: alternative views, one at a time<br>![Two tabs, the first one showing a command](docs/images/tabs.png) |
 | **[Note](examples/note/)**: one tip, caveat or warning<br>![Note with a coloured edge and a label](docs/images/note.png) | **[Modal](examples/modal/)**: asks the reader for one line of text<br>![Dialog with a text field and two buttons](docs/images/modal.png) |
 
@@ -104,7 +104,7 @@ npm run typecheck
 
 Browser tests need Edge or Chrome (`CHROME_PATH` to choose one) and are reported as skipped without it. The stale checks in `examples/test` also need `WLG_HIGHLIGHT_JS_DIR`, `WLG_MERMAID_DIR` and `WLG_MERMAID_BROWSER`; point the first two at `packages/generator`. The full generator suite takes more than ten minutes.
 
-After a visual change, redraw the images of this page with `node packages/generator/readme-shots.mjs` and `node packages/generator/theme-sheet.mjs`.
+After a visual change, redraw the images of this page and of the example READMEs with `node packages/generator/readme-shots.mjs` and `node packages/generator/theme-sheet.mjs`. After changing an example's JSON, also run `node packages/generator/example-readmes.mjs`.
 
 ## License
 
