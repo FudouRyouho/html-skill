@@ -2,10 +2,10 @@
 // Run from the repository root: node packages/generator/theme-sheet.mjs
 // Uses the generator's puppeteer and an installed Chrome, Edge or Chromium (WLG_MERMAID_BROWSER chooses one).
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import puppeteer from "puppeteer";
 import { PALETTES } from "../ui/themes/catalog.mjs";
 import { findSystemBrowser } from "./browser.mjs";
 import { generate } from "./pipeline.mjs";
@@ -17,6 +17,9 @@ const SHEET_WIDTH = 1400;
 
 const executablePath = process.env.WLG_MERMAID_BROWSER || (await findSystemBrowser()).browser;
 if (!executablePath) throw new Error("No Chrome, Edge or Chromium found; set WLG_MERMAID_BROWSER to its absolute path.");
+
+// Loaded by path, like the other engines: the generator statically imports only relative files and node: built-ins.
+const { default: puppeteer } = await import(pathToFileURL(createRequire(import.meta.url).resolve("puppeteer")).href);
 
 const dir = await mkdtemp(join(tmpdir(), "theme-sheet-"));
 const browser = await puppeteer.launch({ executablePath, headless: true });
