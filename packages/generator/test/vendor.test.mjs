@@ -46,3 +46,16 @@ test("an invalid diagram is reported with Mermaid's parse error and none of the 
   assert.match(result.stderr, /Mermaid CLI failed \(exit 1\): (?:Error: )?Parse error on line/);
   assert.doesNotMatch(result.stderr, /node:internal|triggerUncaughtException/);
 });
+
+test("a browser that cannot start is reported with its message and none of the renderer's internals", () => {
+  const write = (name, data) => writeFileSync(join(base, name), JSON.stringify(data));
+  write("launch.json", { title: "Launch", components: ["flow.json"] });
+  write("flow.json", { type: "diagram", title: "T", textAlternative: "x", source: "flowchart LR\n  A --> B" });
+  // Node is a file, so it passes the checks, but it is not a browser.
+  const env = { ...process.env, WLG_MERMAID_BROWSER: process.execPath };
+  delete env.WLG_MERMAID_DIR;
+  const result = spawnSync(process.execPath, [join(PACKAGES, "generator", "cli.mjs"), join(base, "launch.json"), join(base, "launch.html")], { encoding: "utf8", env });
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /Mermaid CLI failed \(exit 1\): Failed to launch the browser process/);
+  assert.doesNotMatch(result.stderr, /node:internal|puppeteer-core\.mjs/);
+});

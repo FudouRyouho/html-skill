@@ -9,8 +9,9 @@ const { values } = parseArgs({ options: { i: { type: "string", short: "i" }, o: 
 const json = async (path) => JSON.parse(await readFile(path, "utf8"));
 const source = await readFile(values.i, "utf8");
 
-const browser = await puppeteer.launch(await json(values.p));
+let browser;
 try {
+  browser = await puppeteer.launch(await json(values.p));
   const page = await browser.newPage();
   await page.setViewport({ width: 800, height: 600, deviceScaleFactor: 1 });
   await page.setContent('<!doctype html><html><body style="background: white"><div id="container"></div></body></html>');
@@ -30,5 +31,5 @@ try {
   console.error(error.message);
   process.exitCode = 1;
 } finally {
-  await browser.close();
+  await browser?.close();
 }
