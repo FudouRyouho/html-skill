@@ -40,10 +40,9 @@ Choose one of 16 palettes for the page, or let the reader switch with the built-
 
 ## Getting started
 
-You need Node.js 24 or later. Diagrams also need an installed Chrome, Edge or Chromium. Run from the repository root:
+You need Node.js 24 or later. There is nothing to install: the engines ship in the repository. Diagrams also need an installed Chrome, Edge or Chromium. Run from the repository root:
 
 ```sh
-npm --prefix packages/generator install
 node packages/generator/cli.mjs examples/section/artifacts/json/page.json section.html
 ```
 
