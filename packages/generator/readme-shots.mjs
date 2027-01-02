@@ -1,4 +1,4 @@
-// Draws the screenshots of the root README in docs/images, each from a committed example generated with a chosen theme.
+// Draws the screenshots of the root README and of each example's README in docs/images, each from a committed example generated with a chosen theme.
 // Run from the repository root: node packages/generator/readme-shots.mjs
 // Uses the generator's puppeteer and an installed Chrome, Edge or Chromium (WLG_MERMAID_BROWSER chooses one).
 import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
@@ -15,19 +15,23 @@ const PAGE = { width: 1280, height: 800 };
 const PHONE = { width: 390, height: 800 };
 const CARD = { width: 640, height: 300 };
 
-// The architecture page is generated once (its diagrams are slow) and recoloured with its own picker; of the other examples only the live instance is drawn.
+// The architecture page is generated once (its diagrams are slow) and recoloured with its own picker.
+// Of the other examples only the live instance is drawn, from `components` when it needs more than live.json.
 // `target` draws one component alone, centred in the card; without it the shot is the top of the page.
 const SHOTS = [
   { name: "page-dark", example: "design-architecture", theme: "dusk-horizon", viewport: PAGE },
   { name: "page-light", example: "design-architecture", theme: "polar-navy", viewport: PAGE },
   { name: "phone", example: "design-architecture", theme: "violet-haven", viewport: PHONE },
   { name: "theme-picker", example: "design-architecture", theme: "violet-haven", viewport: PAGE, click: "#theme-open" },
-  { name: "diagram", example: "design-architecture", theme: "glacial-cyan", viewport: CARD, target: ".wlg-figure__art", index: 2 },
-  { name: "code", example: "design-architecture", theme: "ember-copper", viewport: CARD, target: ".wlg-code", index: 1 },
+  { name: "diagram", example: "diagram", theme: "glacial-cyan", viewport: CARD, target: ".wlg-figure__art" },
+  { name: "code", example: "code", theme: "ember-copper", viewport: CARD, target: ".wlg-code" },
   { name: "comparison", example: "comparison", theme: "mint-meadow", viewport: CARD, target: ".doc-table-wrap" },
   { name: "tabs", example: "tabs", theme: "petrol-brass", viewport: CARD, target: ".wlg-tabs" },
   { name: "note", example: "note", theme: "rose-cream", viewport: CARD, target: ".wlg-note" },
   { name: "modal", example: "modal", theme: "peach-orchid-night", viewport: CARD, click: "[data-wlg-modal-open]" },
+  { name: "table", example: "table", theme: "dusk-horizon", viewport: CARD, target: ".doc-table-wrap" },
+  { name: "section", example: "section", theme: "polar-navy", viewport: CARD, target: "section:has(> h3)", components: ["live.json", "demo-section.json"] },
+  { name: "page-index", example: "page-index", theme: "violet-haven", viewport: PAGE, components: ["live.json", "sub.json"] },
 ];
 
 const executablePath = process.env.WLG_MERMAID_BROWSER || (await findSystemBrowser()).browser;
@@ -63,9 +67,9 @@ const browser = await puppeteer.launch({ executablePath, headless: true });
 try {
   await mkdir(OUTPUT, { recursive: true });
   await build("design-architecture", {});
-  for (const { name, example, theme, viewport, target, index = 0, click } of SHOTS) {
+  for (const { name, example, theme, viewport, target, components = ["live.json"], click } of SHOTS) {
     const recoloured = example === "design-architecture";
-    if (!recoloured) await build(example, { theme, components: ["live.json"] });
+    if (!recoloured) await build(example, { theme, components });
 
     const page = await browser.newPage();
     await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }]);
@@ -77,14 +81,16 @@ try {
       await new Promise((done) => setTimeout(done, 500)); // the dialog settles
     }
     if (target) {
-      await page.evaluate((selector, position) => {
-        const element = document.querySelectorAll(selector)[position];
-        if (!element) throw new Error(`No ${selector} at ${position}`);
+      await page.evaluate((selector) => {
+        const element = document.querySelector(selector);
+        if (!element) throw new Error(`No ${selector}`);
         document.body.style.visibility = "hidden";
         document.body.style.paddingBlock = "100vh"; // room to centre it on a short page
         element.style.visibility = "visible";
+        // A drawing taller than the card is scaled down to show whole.
+        element.style.zoom = Math.min(1, (window.innerHeight * 0.9) / element.getBoundingClientRect().height);
         element.scrollIntoView({ block: "center", behavior: "instant" });
-      }, target, index);
+      }, target);
     }
     await page.screenshot({ path: join(OUTPUT, `${name}.png`) });
     await page.close();
