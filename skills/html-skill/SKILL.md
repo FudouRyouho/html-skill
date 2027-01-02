@@ -4,7 +4,7 @@ description: "Trigger: HTML page, HTML report, standalone document, render a doc
 license: MIT
 metadata:
   author: FudouRyouho
-  version: "0.1.0"
+  version: "0.1.1"
 ---
 
 ## Activation Contract
