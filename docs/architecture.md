@@ -65,6 +65,7 @@ Components read semantic colour roles such as `--paper`, `--ink` and `--accent`.
 | A component contract | `npm run build:contracts`, then `npm run build:validators` |
 | Anything in a package | The [tests](../README.md#tests) |
 | Output of a component | Regenerate the affected `examples/*/document.html` |
+| The version | Follow [versioning](versioning.md) |
 
 Schemas under `packages/generator/schemas/` and validators under `packages/generator/validators/` are generated; do not edit them.
 
@@ -72,4 +73,4 @@ Schemas under `packages/generator/schemas/` and validators under `packages/gener
 
 - How the right zone behaves with little space, and which component goes there.
 - Whether the UI library and the generator become installable packages.
-- Component versioning and a stable command-line interface.
+- A stable command-line interface.

@@ -42,6 +42,7 @@ test('dist contains only the registry-derived modules, declarations and byte-ide
   const expected = [...modules, ...Array.from(modules, (f) => f.replace(/\.mjs$/, '.d.mts')), ...assets, 'base.css', 'package.json'].sort();
   assert.deepEqual(files(dist), expected);
   for (const asset of assets) assert.deepEqual(readFileSync(join(dist, asset)), readFileSync(join(ui, asset)), asset);
+  assert.equal(JSON.parse(read(join(dist, 'package.json'))).version, JSON.parse(read(join(ui, 'package.json'))).version);
 
   run([noStrip, '--input-type=module', '-e', `
     import assert from 'node:assert/strict';

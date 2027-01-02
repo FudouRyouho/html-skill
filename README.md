@@ -19,7 +19,8 @@ The project started as Pi-specific work and was carried into Claude Code mid-str
 | `packages/generator` | Turns a page manifest and component JSON into one offline HTML file |
 | `skills/html-skill` | Instructions for an agent to author pages, with the component reference |
 | `examples` | One generated page per component, with its source JSON |
-| `docs` | [Usage](docs/usage.md) and [architecture](docs/architecture.md) |
+| `docs` | [Usage](docs/usage.md), [architecture](docs/architecture.md) and [versioning](docs/versioning.md) |
+| `CHANGELOG.md` | [What changed](CHANGELOG.md) in each version |
 
 ## Getting started
 
