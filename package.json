@@ -1,6 +1,6 @@
 {
   "name": "html-skill",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "Prototype workspace (not a monorepo tool): run npm install at the root for design tooling; packages/ui and packages/generator are self-contained, each with its own package.json and dependencies installed separately.",
   "scripts": {

@@ -2,6 +2,19 @@
 
 What changed in each version. The rules are in [versioning](docs/versioning.md).
 
+## v0.1.1: agreeing on the look
+
+The skill no longer takes the look or the output folder for granted. The accepted JSON is the same as in v0.1.0.
+
+- **Look:** a request about content leaves theme, index and kind of page open. The skill recommends a theme and says how it feels.
+- **Theme sheet:** one image with the 16 themes, shown when the agent can display images; otherwise the skill recommends the theme picker.
+- **Files:** the skill proposes the output folder before creating it.
+- **Options:** it names only what would help the page at hand.
+
+Known limits:
+
+- A test keeps the themes table in step with the catalog, but none detects an outdated theme sheet; redraw it with `node packages/generator/theme-sheet.mjs`.
+
 ## v0.1.0: first version
 
 An agent can turn content into one offline HTML page, agreed with the person first.
