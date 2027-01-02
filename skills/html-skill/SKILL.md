@@ -49,7 +49,7 @@ Use to turn structured content (explanations, reports, comparisons, design notes
 4. From the html-skill repository root run:
    `node packages/generator/cli.mjs <dir>/page.json <output.html>`
 5. Exit 0 prints nothing; exit 2 is a usage error. On exit 1 read `error [kind] file /pointer: message` and fix that field. `[schema]` errors name the file on the first line and list `/pointer: message` lines below: start with the deepest pointer.
-6. Code (other than `plaintext`) and diagrams need the dependencies of `packages/generator`; diagrams also need an installed Chrome, Edge or Chromium. If one is missing, report it and ask before running `npm install` there.
+6. Code and diagrams need no install step: the dependencies of `packages/generator` ship in its `vendor/` folder. Diagrams also need an installed Chrome, Edge or Chromium. If it is missing, report it.
 7. Look at the page. Exit 0 does not check the layout. Open the output in a browser at desktop width and at about 375 px, and check:
    - Tables: no cut-off column on desktop, no column squeezed to a few words per line. Fix with fewer columns or shorter cells. On a phone a wide table scrolls sideways; only fewer columns avoid it (two usually fit).
    - Diagrams: labels readable at both widths. Fix with fewer nodes across or shorter labels.

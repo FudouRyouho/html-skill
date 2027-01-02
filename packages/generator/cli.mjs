@@ -15,12 +15,12 @@ diagram, table or comparison (not a modal, a section or another Tabs). The page 
 without JavaScript.
 Nothing is written unless every input validates; on success nothing is printed.
 Code blocks in any language except "plaintext" are highlighted at generation time with
-Highlight.js 11.12.0, a dependency of this package (run "npm install" in packages/generator).
+Highlight.js 11.12.0, which ships in this package: there is nothing to install.
 WLG_HIGHLIGHT_JS_DIR optionally points to another directory containing node_modules/highlight.js.
-Diagram components are rendered at generation time by Mermaid CLI 12.2.0 with Mermaid 12.4.1,
-also dependencies of this package, through a Chrome/Edge/Chromium browser found among the usual
-install locations of the system (no PATH lookup, nothing is downloaded). WLG_MERMAID_DIR and
-WLG_MERMAID_BROWSER (an absolute path) optionally override the install directory and the browser.
+Diagram components are rendered at generation time by Mermaid 12.4.1, which also ships in this
+package, through a Chrome/Edge/Chromium browser found among the usual install locations of the
+system (no PATH lookup, nothing is downloaded). WLG_MERMAID_BROWSER (an absolute path) optionally
+overrides the browser, and WLG_MERMAID_DIR a directory with Mermaid CLI 12.2.0 and Mermaid 12.4.1.
 Pages without code blocks or diagrams need none of this. The SVG is audited by a strict inline-SVG
 check and embedded inline, so it follows the palette live; only flowchart, sequence, class and
 state diagrams are accepted.

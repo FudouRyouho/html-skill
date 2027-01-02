@@ -2,22 +2,24 @@
   "name": "@html-skill/generator",
   "version": "0.1.1",
   "private": true,
-  "description": "Page generator CLI core: turns a JSON manifest into a standalone HTML page using the UI library. Its dependencies (Highlight.js, Mermaid CLI, Mermaid, puppeteer) are generation-time only: none of them ships in the produced HTML. Ajv is a development tool only; the committed validators need no Ajv at run time.",
+  "description": "Page generator CLI core: turns a JSON manifest into a standalone HTML page using the UI library. Its engines (Highlight.js, Mermaid, puppeteer-core) are committed in vendor/ and are generation-time only: none of them ships in the produced HTML. The development dependencies build vendor/ and run the tests; the committed validators need no Ajv at run time.",
   "bin": {
     "html-skill-generate": "cli.mjs"
   },
   "scripts": {
     "test": "node --test --test-concurrency=1 \"test/**/*.test.mjs\"",
     "build:validators": "node build-validators.mjs .",
-    "check:validators": "node build-validators.mjs . --check"
+    "check:validators": "node build-validators.mjs . --check",
+    "build:vendor": "node build-vendor.mjs",
+    "check:vendor": "node build-vendor.mjs --check"
   },
   "devDependencies": {
-    "ajv": "8.17.1"
-  },
-  "dependencies": {
     "@mermaid-js/mermaid-cli": "12.2.0",
+    "ajv": "8.17.1",
+    "esbuild": "0.28.2",
     "highlight.js": "11.12.0",
     "mermaid": "12.4.1",
-    "puppeteer": "25.19.0"
+    "puppeteer": "25.19.0",
+    "puppeteer-core": "25.19.0"
   }
 }

@@ -78,7 +78,7 @@ test("S1: build allowlist is exactly core.css (packages/ui), the one shared shee
 
 test("S1: only design-assets.mjs references design/, and only the allowlisted file names; experiments are not inputs", () => {
   const files = [join(here, "..", "cli.mjs")];
-  const walk = (d) => { for (const e of readdirSync(d, { withFileTypes: true })) { const p = join(d, e.name); if (e.isDirectory()) { if (e.name !== "node_modules" && e.name !== "test") walk(p); } else if (p.endsWith(".mjs")) files.push(p); } };
+  const walk = (d) => { for (const e of readdirSync(d, { withFileTypes: true })) { const p = join(d, e.name); if (e.isDirectory()) { if (e.name !== "node_modules" && e.name !== "test" && e.name !== "vendor") walk(p); } else if (p.endsWith(".mjs")) files.push(p); } };
   walk(join(here, ".."));
   for (const f of files) {
     const src = readFileSync(f, "utf8");
@@ -96,7 +96,7 @@ test("S1: only design-assets.mjs references design/, and only the allowlisted fi
     }
   }
   // The repository now has dev dependencies (typescript, typebox, ajv in node_modules), so the guard is no longer "there is no node_modules":
-  // it is that the generator and its CLI statically import nothing but relative files and node: built-ins (the tests under test/ are not scanned). Highlight.js and Mermaid are direct dependencies but are loaded lazily by path (highlight.mjs, mermaid.mjs), and none of them ships in a generated page.
+  // it is that the generator and its CLI statically import nothing but relative files and node: built-ins (the tests under test/ are not scanned). Highlight.js and Mermaid are vendored (vendor/, built by build-vendor.mjs) and loaded lazily (highlight.mjs, mermaid.mjs), and none of them ships in a generated page.
   for (const f of files.filter((x) => !x.endsWith("build-validators.mjs"))) {   // the validator builder is a development tool: it loads Ajv on purpose and the generated validators carry no import of it (checked by the builder itself)
     const specifiers = [...readFileSync(f, "utf8").matchAll(/(?:\bfrom\s+|\bimport\s*\(\s*|\bimport\s+)["']([^"']+)["']/g)].map((m) => m[1]);
     for (const s of specifiers) assert.ok(s.startsWith(".") || s.startsWith("node:"), `${relative(root, f).split(sep).join("/")} imports the bare package ${s}`);
