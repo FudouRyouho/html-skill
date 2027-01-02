@@ -1,6 +1,6 @@
 {
   "name": "@html-skill/generator",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "private": true,
   "description": "Page generator CLI core: turns a JSON manifest into a standalone HTML page using the UI library. Its engines (Highlight.js, Mermaid, puppeteer-core) are committed in vendor/ and are generation-time only: none of them ships in the produced HTML. The development dependencies build vendor/ and run the tests; the committed validators need no Ajv at run time.",
   "bin": {

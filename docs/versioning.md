@@ -25,6 +25,7 @@ A version that raises the second number is a milestone: one sentence as its goal
 | Milestone | Goal | Exit criteria |
 | --- | --- | --- |
 | `v0.1.0` | An agent can turn content into one offline page, agreed with the person first | The skill covers the work from the first questions to the visual check; one committed example per component matches its source; a real page was made for a reader outside the project |
+| `v0.2.0` | The skill generates code and diagrams with no install step | A copy of `packages/` without `node_modules` generates both; `vendor/` matches the lockfile; `fudou-ryouho-workflow` installs it with no code change |
 
 ## Release
 

@@ -1,6 +1,6 @@
 {
   "name": "@html-skill/ui",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "private": true,
   "description": "UI component library: renderers, contracts (TypeBox), styles, client scripts and fixtures. Self-contained so it can be split out of this repository.",
   "exports": {
