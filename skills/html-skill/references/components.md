@@ -34,11 +34,11 @@ The `id` is the value of `theme`.
 | `glacial-cyan` | dark | Night blue with icy cyan: cold, clear, technical |
 | `neon-district` | dark | Black violet with electric cyan and magenta: neon signs, loud |
 | `gilded-olive` | dark | Dark olive with gold: library with brass lamps |
-| `crimson-red` | dark | Blue-black with wine and rose red: dramatic, theatre curtain |
+| `crimson-red` | dark | Almost all blue-black with thin red and rose touches: restrained, late night |
 | `peach-orchid-night` | dark | Plum with orchid pink and cream text: soft, velvety night |
 | `rose-cream` | light | Cream and blush pink with wine accents: warm stationery |
 | `mint-meadow` | light | Pale mint with forest green: fresh, spring garden |
-| `cherry-pink` | light | Bright pink with deep cherry: candy, playful |
+| `cherry-pink` | light | Pale pink with deep cherry details: light and sweet |
 | `polar-navy` | light | Ice white with clear blue and navy: crisp office report |
 | `peach-orchid` | light | Peach cream with purple: gentle, friendly |
 
