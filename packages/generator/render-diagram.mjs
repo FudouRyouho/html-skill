@@ -25,6 +25,10 @@ try {
     return new XMLSerializer().serializeToString(element);
   }, source, await json(values.c), values.I ?? "my-svg");
   await writeFile(values.o, svg, "utf8");
+} catch (error) {
+  // Only the message: mermaid.mjs quotes the start of this output to the person who wrote the diagram.
+  console.error(error.message);
+  process.exitCode = 1;
 } finally {
   await browser.close();
 }

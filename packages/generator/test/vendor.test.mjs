@@ -34,3 +34,15 @@ test("a copy of packages/ without node_modules generates highlighted code and a 
   assert.match(html, /<span class="hljs-keyword">const<\/span>/);
   assert.match(html, /<svg[^>]+id="wlg-diagram-2"/);
 });
+
+test("an invalid diagram is reported with Mermaid's parse error and none of the renderer's internals", { skip: browser ? false : "no Chrome, Edge or Chromium" }, () => {
+  const write = (name, data) => writeFileSync(join(base, name), JSON.stringify(data));
+  write("bad.json", { title: "Bad", components: ["broken.json"] });
+  write("broken.json", { type: "diagram", title: "T", textAlternative: "x", source: "flowchart LR\n  A -->" });
+  const env = { ...process.env };
+  delete env.WLG_MERMAID_DIR;
+  const result = spawnSync(process.execPath, [join(PACKAGES, "generator", "cli.mjs"), join(base, "bad.json"), join(base, "bad.html")], { encoding: "utf8", env });
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /Mermaid CLI failed \(exit 1\): (?:Error: )?Parse error on line/);
+  assert.doesNotMatch(result.stderr, /node:internal|triggerUncaughtException/);
+});
