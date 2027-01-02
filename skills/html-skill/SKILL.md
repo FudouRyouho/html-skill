@@ -65,3 +65,4 @@ Return: the output path, the input directory, the command result, what the visua
 - `references/closing-the-idea.md`: what to agree on before writing, and what a good example shows.
 - `references/components.md`: manifest and component fields, composition rules.
 - `assets/example/`: a working page to copy.
+- `assets/themes.png`: every theme, drawn.

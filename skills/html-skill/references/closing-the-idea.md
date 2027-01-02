@@ -17,7 +17,7 @@ Ask together, only the ones still open:
 
 1. **Reader and result.** Who reads it, and what can they explain or decide afterwards?
 2. **Key concepts and their limits.** Which two to four concepts must be fully understood, and how far does each one go? Propose the list, with the limit of each.
-3. **Look.** Theme, page index or not, and a page to read through or one to consult. Each of the three stays open unless the person spoke about that one. Recommend one theme and, if useful, name one alternative, each with its feel, from [Themes](components.md#themes); "yes" takes the recommended one. Do not invent themes or feels.
+3. **Look.** Theme, page index or not, and a page to read through or one to consult. Each of the three stays open unless the person spoke about that one. Recommend one theme and, if useful, name one alternative, each with its feel, from [Themes](components.md#themes); "yes" takes the recommended one. Do not invent themes or feels. While the theme is open, let the person choose by looking: if you can show an image inline in the conversation, show the theme sheet (see References in `SKILL.md`) with your recommendation; a file path in the text does not show it. If you cannot, say so plainly and recommend the default theme with the theme picker (`"themePicker": true`), so the person can choose on the page.
 4. **Files.** Propose the folder for the JSON sources and the output page before creating it. Recommend where the project already keeps documents; if it has no such place, a folder such as `docs/<page-name>/`.
 
 With the questions, say in one line what the skill can offer this page: only the options that would help it, such as the theme picker, tabs or a comparison. Never the whole catalog.
