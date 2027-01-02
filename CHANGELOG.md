@@ -2,6 +2,22 @@
 
 What changed in each version. The rules are in [versioning](docs/versioning.md).
 
+## v0.2.0: no install step
+
+Highlighted code and diagrams work from a fresh copy of the repository. The accepted JSON is the same as in v0.1.1.
+
+- **Engines:** highlight.js, Mermaid and puppeteer-core ship in `packages/generator/vendor/`, with their licenses. `npm install` is no longer needed to generate a page.
+- **Skill:** it no longer asks to install dependencies.
+- **Errors:** a diagram that cannot be drawn is reported with the reason only, without internal traces.
+- **Examples:** each example folder has a README with a screenshot and its file structure.
+
+Known limits:
+
+- Not verified on Linux or macOS.
+- Diagrams still need an installed Chrome, Edge or Chromium.
+- The download is about 10 MB larger, and an engine update needs a new release.
+- An error from the built-in diagram renderer still says `Mermaid CLI failed`.
+
 ## v0.1.1: agreeing on the look
 
 The skill no longer takes the look or the output folder for granted. The accepted JSON is the same as in v0.1.0.
