@@ -16,8 +16,31 @@ Inside an array every item is a run object, never a bare string:
 | `components` | yes | Ordered list of ref strings |
 | `description` | no | Subtitle |
 | `lang` | no | Language tag, default `en`. Built-in labels (page index, copy button, dialogs, theme picker, diagram text) exist in `en` and `es`; any other language shows them in English |
-| `theme` | no | `graphite-mono` (default), `violet-haven`, `petrol-brass`, `dusk-horizon`, `court-navy`, `ember-copper`, `glacial-cyan`, `neon-district`, `gilded-olive`, `crimson-red`, `peach-orchid-night`, `rose-cream`, `mint-meadow`, `cherry-pink`, `polar-navy`, `peach-orchid` |
+| `theme` | no | A theme id from [Themes](#themes); default `graphite-mono` |
 | `index`, `themePicker` | no | Boolean |
+
+## Themes
+
+The `id` is the value of `theme`.
+
+| `id` | Scheme | Feel |
+| --- | --- | --- |
+| `graphite-mono` (default) | dark | Charcoal and white, no colour: sober, black-and-white print at night |
+| `violet-haven` | dark | Deep indigo with soft lavender: calm, late-evening desk |
+| `petrol-brass` | dark | Blue-green black with muted gold: old instruments, quiet and warm |
+| `dusk-horizon` | dark | Deep sea blue with bright orange: sky just after sunset |
+| `court-navy` | dark | Navy with gold and red: sports scoreboard, formal and bold |
+| `ember-copper` | dark | Dark brown with copper orange: embers in a fireplace |
+| `glacial-cyan` | dark | Night blue with icy cyan: cold, clear, technical |
+| `neon-district` | dark | Black violet with electric cyan and magenta: neon signs, loud |
+| `gilded-olive` | dark | Dark olive with gold: library with brass lamps |
+| `crimson-red` | dark | Almost all blue-black with thin red and rose touches: restrained, late night |
+| `peach-orchid-night` | dark | Plum with orchid pink and cream text: soft, velvety night |
+| `rose-cream` | light | Cream and blush pink with wine accents: warm stationery |
+| `mint-meadow` | light | Pale mint with forest green: fresh, spring garden |
+| `cherry-pink` | light | Pale pink with deep cherry details: light and sweet |
+| `polar-navy` | light | Ice white with clear blue and navy: crisp office report |
+| `peach-orchid` | light | Peach cream with purple: gentle, friendly |
 
 ## Components (each in its own file)
 
